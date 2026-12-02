@@ -1,0 +1,8 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "finglobe-coop",
+	"compatibility_date": "2026-11-01",
+	"observability": { "enabled": true }
+	// Secrets (FIREBASE_PRIVATE_KEY etc.) are set with `wrangler secret put`, not here.
+	// See README.md → "Deploying to Cloudflare Workers".
+}

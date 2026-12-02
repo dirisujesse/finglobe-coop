@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development (it is git-ignored).
+# Values come from a Firebase service account JSON key:
+# Firebase console → Project settings → Service accounts → Generate new private key.
+FIREBASE_PROJECT_ID="your-project-id"
+FIREBASE_CLIENT_EMAIL="firebase-adminsdk-xxxxx@your-project-id.iam.gserviceaccount.com"
+# Keep the \n escapes; the app converts them back to newlines.
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----\n"
+# Optional. Passport photos are stored here when set (e.g. your-project-id.firebasestorage.app).
+FIREBASE_STORAGE_BUCKET=""
