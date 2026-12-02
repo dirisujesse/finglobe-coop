@@ -1,8 +1,20 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { formatNaira, INTEREST_RATE } from '#lib/registration.ts';
 
 	const presidentPhoto = '/images/president.jpg';
+
+	// Unfinished applications saved on this device (see #lib/drafts.ts)
+	let draftCount = $state(0);
+	onMount(async () => {
+		try {
+			const { countDrafts } = await import('#lib/drafts.ts');
+			draftCount = await countDrafts();
+		} catch {
+			// IndexedDB unavailable: no reminder.
+		}
+	});
 
 	// Returns calculator
 	let amount = $state(1_000_000);
@@ -88,6 +100,17 @@
 			</nav>
 			<a href="/register" class="btn btn-header">Become a member</a>
 		</div>
+		{#if draftCount}
+			<div class="draft-bar" role="status">
+				<div class="container draft-bar-inner">
+					<span
+						>You have {draftCount === 1 ? 'an unfinished application' : `${draftCount} unfinished applications`}
+						on this device.</span
+					>
+					<a href="/register">Continue your application →</a>
+				</div>
+			</div>
+		{/if}
 	</header>
 
 	<main>
@@ -469,6 +492,29 @@
 		.header-inner {
 			justify-content: space-between;
 		}
+	}
+
+	.draft-bar {
+		background: var(--navy);
+		color: #fff;
+		font-size: 14.5px;
+	}
+	.draft-bar-inner {
+		padding-top: 10px;
+		padding-bottom: 10px;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 6px 16px;
+	}
+	.draft-bar a {
+		color: #fff;
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.draft-bar a:hover {
+		color: #ff8a8f;
 	}
 
 	/* Hero */

@@ -27,7 +27,8 @@
 		type RegistrationForm
 	} from '#lib/registration.ts';
 
-	const STORAGE_KEY = 'fg-reg';
+	import type { Draft } from '#lib/drafts.ts';
+
 	const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 	interface Receipt {
@@ -36,6 +37,10 @@
 		channel: string;
 	}
 
+	/** `loading` until drafts are read; `resume` lists unfinished drafts; `form`; `done` after submitting. */
+	type View = 'loading' | 'resume' | 'form' | 'done';
+
+	let view = $state<View>('loading');
 	let step = $state(0);
 	let f = $state<RegistrationForm>(blankForm());
 	let errors = $state<FieldErrors>({});
@@ -46,49 +51,120 @@
 	let photoError = $state('');
 	let submitting = $state(false);
 	let honeypot = $state('');
-	let restored = $state(false);
 	let card: HTMLElement | undefined = $state();
 
-	const done = $derived(receipt !== null);
+	const done = $derived(view === 'done');
 	const coop = $derived(f.cat === 'Cooperator');
 	const showError = $derived(Boolean(message) || Object.keys(errors).length > 0);
-	const progress = $derived(done ? 100 : (step / STEPS.length) * 100 + 4);
+	const progress = $derived(done ? 100 : view === 'form' ? (step / STEPS.length) * 100 + 4 : 0);
 
 	// ---------------------------------------------------------------------------
-	// Draft persistence: progress is kept on this device until the application is sent.
-	// Once sent, only the receipt is kept, so bank details don't linger in the browser.
+	// Drafts: unfinished applications are autosaved to IndexedDB on this device (see #lib/drafts.ts).
+	// A draft is only created once the person changes something, and it is deleted on submit.
+
+	let store: typeof import('#lib/drafts.ts') | undefined;
+	let drafts = $state<Draft[]>([]);
+	let draftId: number | null = null;
+	/** Snapshot of the form when it was opened; autosave starts once the form differs from it. */
+	let baseline = '';
+	let baselinePhoto: File | null = null;
+	let saveTimer: ReturnType<typeof setTimeout> | undefined;
+	let saving: Promise<unknown> = Promise.resolve();
+
+	const snapshot = () => JSON.stringify({ step, f });
 
 	onMount(() => {
-		try {
-			const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
-			if (saved?.receipt) {
-				receipt = saved.receipt;
-			} else if (saved?.f) {
-				f = { ...blankForm(), ...saved.f };
-				step = Math.min(Math.max(Number(saved.step) || 0, 0), LAST_STEP);
+		(async () => {
+			try {
+				store = await import('#lib/drafts.ts');
+				drafts = await store.listDrafts();
+			} catch {
+				// IndexedDB unavailable (e.g. some private modes): the form still works without drafts.
 			}
-		} catch {
-			// Storage unavailable or corrupt: start fresh.
-		}
-
-		const cat = page.url.searchParams.get('cat');
-		if (!receipt && !f.cat && CATEGORIES.includes(cat as Category)) f.cat = cat as Category;
-		restored = true;
+			if (drafts.length) view = 'resume';
+			else startNew();
+		})();
+		return () => {
+			clearTimeout(saveTimer);
+			if (photoUrl) URL.revokeObjectURL(photoUrl);
+		};
 	});
 
 	$effect(() => {
-		const snapshot = JSON.stringify(receipt ? { receipt } : { step, f });
-		if (!restored) return;
-		try {
-			localStorage.setItem(STORAGE_KEY, snapshot);
-		} catch {
-			// Private browsing or full storage: the form still works, it just won't be remembered.
-		}
+		const current = snapshot();
+		const currentPhoto = photo;
+		if (view !== 'form' || !store) return;
+		if (current === baseline && currentPhoto === baselinePhoto) return;
+		clearTimeout(saveTimer);
+		saveTimer = setTimeout(persist, 400);
 	});
 
-	onMount(() => () => {
-		if (photoUrl) URL.revokeObjectURL(photoUrl);
-	});
+	function persist() {
+		if (!store || view !== 'form') return;
+		const s = store;
+		const data = { step, form: f, photo };
+		// Chain saves so the first one's new id is known before the next runs.
+		saving = saving
+			.then(async () => {
+				draftId = await s.saveDraft(draftId, data);
+			})
+			.catch(() => {});
+	}
+
+	function open(state: { step: number; form: RegistrationForm; photo: File | null; id: number | null }) {
+		clearTimeout(saveTimer);
+		resetForm();
+		draftId = state.id;
+		f = state.form;
+		step = state.step;
+		photo = state.photo;
+		photoUrl = state.photo ? URL.createObjectURL(state.photo) : '';
+		baseline = snapshot();
+		baselinePhoto = photo;
+		receipt = null;
+		view = 'form';
+	}
+
+	function startNew() {
+		const form = blankForm();
+		const cat = page.url.searchParams.get('cat');
+		if (CATEGORIES.includes(cat as Category)) form.cat = cat as Category;
+		open({ step: 0, form, photo: null, id: null });
+	}
+
+	function resume(d: Draft) {
+		const p = d.photo ? new File([d.photo], 'passport.jpg', { type: d.photo.type || 'image/jpeg' }) : null;
+		open({ step: d.step, form: d.form, photo: p, id: d.id });
+	}
+
+	async function discard(d: Draft) {
+		if (!confirm(`Delete the unfinished application for ${draftName(d)}? This can't be undone.`)) return;
+		await store?.deleteDraft(d.id);
+		drafts = drafts.filter((x) => x.id !== d.id);
+		if (!drafts.length) startNew();
+	}
+
+	/** Deletes the current draft (if any) and returns to a blank step 1. */
+	async function startOver() {
+		if (!confirm('Clear everything you have entered and start again?')) return;
+		clearTimeout(saveTimer);
+		await saving;
+		if (draftId !== null) await store?.deleteDraft(draftId);
+		drafts = drafts.filter((x) => x.id !== draftId);
+		startNew();
+		window.scrollTo({ top: 0 });
+	}
+
+	const draftName = (d: Draft) => fullName(d.form) || 'Unnamed applicant';
+
+	function lastEdited(ts: number) {
+		const mins = Math.round((Date.now() - ts) / 60000);
+		if (mins < 1) return 'just now';
+		if (mins < 60) return `${mins} min ago`;
+		const hours = Math.round(mins / 60);
+		if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+		return new Date(ts).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+	}
 
 	// ---------------------------------------------------------------------------
 	// Helpers
@@ -218,6 +294,15 @@
 
 			if (result.type === 'success' && typeof result.data?.ref === 'string') {
 				receipt = { ref: result.data.ref, firstName: f.firstName.trim(), channel: f.channel };
+				view = 'done';
+				// The application is on the server now; drop the local copy and its bank details.
+				clearTimeout(saveTimer);
+				await saving;
+				if (draftId !== null) {
+					await store?.deleteDraft(draftId).catch(() => {});
+					drafts = drafts.filter((x) => x.id !== draftId);
+				}
+				draftId = null;
 				resetForm();
 				window.scrollTo({ top: 0 });
 			} else if (result.type === 'failure') {
@@ -246,9 +331,14 @@
 		photoError = '';
 	}
 
-	function restart() {
-		resetForm();
-		receipt = null;
+	/** After submitting: offer the other unfinished drafts, or a fresh form. */
+	function another() {
+		if (drafts.length) {
+			resetForm();
+			receipt = null;
+			view = 'resume';
+		} else startNew();
+		window.scrollTo({ top: 0 });
 	}
 
 	// ---------------------------------------------------------------------------
@@ -418,11 +508,11 @@
 			<div class="intro">
 				<span class="eyebrow">MEMBERSHIP APPLICATION</span>
 				<h1>Join FinGlobe</h1>
-				<p>About 8 minutes. Your progress is kept on this device until you submit.</p>
+				<p>About 8 minutes. Your progress is saved on this device as you go, so you can finish later.</p>
 			</div>
 			<ol class="step-list">
 				{#each STEPS as s, i (s.label)}
-					{@const current = i === step && !done}
+					{@const current = i === step && view === 'form'}
 					{@const past = i < step || done}
 					<li>
 						<button
@@ -455,7 +545,41 @@
 		<section class="card" bind:this={card} aria-live="polite">
 			<div class="progress" aria-hidden="true"><div style:width="{progress}%"></div></div>
 			<div class="card-body">
-				{#if receipt}
+				{#if view === 'loading'}
+					<p class="loading">Loading…</p>
+				{:else if view === 'resume'}
+					<div class="resume">
+						<div class="step-head">
+							<span class="step-count">UNFINISHED APPLICATIONS</span>
+							<h2>Pick up where you left off</h2>
+							<p>
+								{drafts.length === 1
+									? 'You started an application on this device.'
+									: `You have ${drafts.length} unfinished applications on this device.`}
+								Continue it, or start a new one. Drafts are kept only on this device and are deleted after
+								30 days.
+							</p>
+						</div>
+						<ul class="drafts">
+							{#each drafts as d (d.id)}
+								<li class="draft">
+									<div class="draft-info">
+										<span class="draft-name">{draftName(d)}</span>
+										<span class="draft-meta"
+											>{d.form.cat || 'Membership not chosen'} · Step {d.step + 1} of {STEPS.length}: {STEPS[d.step]
+												.label} · edited {lastEdited(d.updatedAt)}</span
+										>
+									</div>
+									<div class="draft-actions">
+										<button type="button" class="link-btn danger" onclick={() => discard(d)}>Delete</button>
+										<button type="button" class="btn btn-blue" onclick={() => resume(d)}>Continue</button>
+									</div>
+								</li>
+							{/each}
+						</ul>
+						<button type="button" class="btn btn-ghost" onclick={startNew}>Start a new application</button>
+					</div>
+				{:else if view === 'done' && receipt}
 					<div class="done">
 						<span class="tick" aria-hidden="true">✓</span>
 						<h2>Application received{receipt.firstName ? `, ${receipt.firstName}` : ''}.</h2>
@@ -466,7 +590,7 @@
 						</p>
 						<div class="done-actions">
 							<a href="/" class="btn btn-blue">Back to home</a>
-							<button type="button" class="btn btn-ghost" onclick={restart}
+							<button type="button" class="btn btn-ghost" onclick={another}
 								>Start another application</button
 							>
 						</div>
@@ -474,7 +598,10 @@
 				{:else}
 					<form class="steps-form" novalidate onsubmit={next}>
 						<div class="step-head">
-							<span class="step-count">STEP {step + 1} OF {STEPS.length}</span>
+							<div class="step-top">
+								<span class="step-count">STEP {step + 1} OF {STEPS.length}</span>
+								<button type="button" class="link-btn" onclick={startOver}>Start over</button>
+							</div>
 							<h2>{STEPS[step].title}</h2>
 							<p>{STEPS[step].intro}</p>
 						</div>
@@ -1507,6 +1634,77 @@
 		background: #fff;
 		border: 1px solid var(--line-input);
 		color: var(--navy);
+	}
+
+	.loading {
+		color: var(--muted);
+		font-size: 15px;
+	}
+	.step-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+	}
+	.link-btn {
+		background: transparent;
+		border: 0;
+		padding: 4px 0;
+		font: 600 14px var(--sans);
+		color: var(--blue);
+		cursor: pointer;
+	}
+	.link-btn:hover {
+		color: var(--red);
+	}
+	.link-btn.danger {
+		color: var(--red);
+	}
+
+	/* Resume */
+	.resume {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		align-items: flex-start;
+	}
+	.drafts {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.draft {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		border: 1.5px solid var(--line);
+		border-radius: 18px;
+		padding: 18px 20px;
+	}
+	.draft-info {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+	.draft-name {
+		font-size: 17px;
+		font-weight: 700;
+	}
+	.draft-meta {
+		font-size: 13.5px;
+		color: var(--muted);
+	}
+	.draft-actions {
+		display: flex;
+		align-items: center;
+		gap: 16px;
 	}
 
 	/* Done */
