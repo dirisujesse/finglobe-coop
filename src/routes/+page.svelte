@@ -2,7 +2,6 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import { formatNaira, INTEREST_RATE } from '#lib/registration.ts';
 
-	// Drop the portrait at static/images/president.jpg; until then the dark placeholder shows.
 	const presidentPhoto = '/images/president.jpg';
 
 	// Returns calculator

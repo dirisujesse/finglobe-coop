@@ -97,5 +97,5 @@ Cloudflare dashboard, or add a `routes` entry to `wrangler.jsonc`.
 
 ## Assets
 
-- Put the president's portrait at `static/images/president.jpg`. A dark placeholder shows until it's there.
+- The president's portrait is `static/images/president.jpg`; replace that file to update it.
 - The logo and favicon are inline SVG (`src/lib/components/Logo.svelte`, `src/lib/assets/favicon.svg`).
