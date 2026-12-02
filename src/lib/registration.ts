@@ -44,6 +44,17 @@ export const LIQUIDATION_OPTIONS = [
 	'Roll over principal & interest'
 ] as const;
 
+export const NOK_RELATIONSHIPS = [
+	'Spouse',
+	'Parent',
+	'Child',
+	'Sibling',
+	'Other relative',
+	'Guardian',
+	'Friend',
+	'Other'
+] as const;
+
 export const DECLARATIONS = [
 	'I understand membership is subject to verification and approval by the Society.',
 	'I agree to comply with the Society’s registered bye-laws, approved policies and applicable laws.',
@@ -132,6 +143,8 @@ export interface RegistrationForm {
 	shDate: string;
 	nokName: string;
 	nokRel: string;
+	/** When true, the next of kin lives at the applicant's residential address. */
+	nokSameAddress: boolean;
 	nokAddress: string;
 	nokPhone: string;
 	nokEmail: string;
@@ -170,6 +183,7 @@ export function blankForm(): RegistrationForm {
 		shDate: '',
 		nokName: '',
 		nokRel: '',
+		nokSameAddress: false,
 		nokAddress: '',
 		nokPhone: '',
 		nokEmail: '',
@@ -196,6 +210,7 @@ export function validateStep(step: number, f: RegistrationForm): FieldErrors {
 	const e: FieldErrors = {};
 
 	for (const k of REQUIRED[step] ?? []) {
+		if (k === 'nokAddress' && f.nokSameAddress) continue;
 		if (!String(f[k] ?? '').trim()) e[k] = true;
 	}
 

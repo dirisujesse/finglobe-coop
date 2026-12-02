@@ -26,6 +26,19 @@ export class FirebaseConfigError extends Error {}
 /** Thrown when Firestore refuses to create a document because the ID is already taken. */
 export class DocumentExistsError extends Error {}
 
+/** A Google API call failed. `hint` says what to check in the Firebase / Google Cloud console. */
+export class GoogleApiError extends Error {
+	readonly status: number;
+	readonly hint: string;
+
+	constructor(operation: 'token' | 'firestore' | 'storage', status: number, body: string, hint: string) {
+		super(`${operation} request failed (${status}): ${hint}\nGoogle said: ${body.slice(0, 800)}`);
+		this.name = 'GoogleApiError';
+		this.status = status;
+		this.hint = hint;
+	}
+}
+
 interface Config {
 	projectId: string;
 	clientEmail: string;
@@ -33,18 +46,30 @@ interface Config {
 	storageBucket: string | undefined;
 }
 
+/** Undoes common copy/paste damage: surrounding quotes, a trailing comma, stray whitespace. */
+function clean(value: string | undefined) {
+	return value
+		?.trim()
+		.replace(/,$/, '')
+		.replace(/^(["'])([\s\S]*)\1$/, '$2')
+		.trim();
+}
+
 function config(): Config {
-	if (!FIREBASE_PROJECT_ID || !FIREBASE_CLIENT_EMAIL || !FIREBASE_PRIVATE_KEY) {
+	const projectId = clean(FIREBASE_PROJECT_ID);
+	const clientEmail = clean(FIREBASE_CLIENT_EMAIL);
+	const privateKey = clean(FIREBASE_PRIVATE_KEY);
+	if (!projectId || !clientEmail || !privateKey) {
 		throw new FirebaseConfigError(
 			'Firebase is not configured: set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.'
 		);
 	}
 	return {
-		projectId: FIREBASE_PROJECT_ID,
-		clientEmail: FIREBASE_CLIENT_EMAIL,
+		projectId,
+		clientEmail,
 		// Keys pasted from the JSON file usually carry literal "\n" escapes.
-		privateKey: FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-		storageBucket: FIREBASE_STORAGE_BUCKET
+		privateKey: privateKey.replace(/\\n/g, '\n'),
+		storageBucket: clean(FIREBASE_STORAGE_BUCKET)?.replace(/^gs:\/\//, '').replace(/\/$/, '')
 	};
 }
 
@@ -107,7 +132,15 @@ async function accessToken(cfg: Config): Promise<string> {
 		})
 	});
 	if (!res.ok) {
-		throw new Error(`Google token exchange failed (${res.status}): ${await res.text()}`);
+		const body = await res.text();
+		throw new GoogleApiError(
+			'token',
+			res.status,
+			body,
+			body.includes('invalid_grant')
+				? 'FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY must come from the same, still active, service account key.'
+				: 'Google rejected the service account sign-in.'
+		);
 	}
 	const data = (await res.json()) as { access_token: string; expires_in: number };
 	cachedToken = { value: data.access_token, expiresAt: now + data.expires_in };
@@ -170,7 +203,22 @@ export async function createDocument(
 		body: JSON.stringify({ fields: toFields(data) })
 	});
 	if (res.status === 409) throw new DocumentExistsError(`${collection}/${documentId} exists`);
-	if (!res.ok) throw new Error(`Firestore write failed (${res.status}): ${await res.text()}`);
+	if (!res.ok) {
+		const body = await res.text();
+		throw new GoogleApiError('firestore', res.status, body, firestoreHint(res.status, body, cfg.projectId));
+	}
+}
+
+function firestoreHint(status: number, body: string, projectId: string) {
+	if (body.includes('SERVICE_DISABLED') || body.includes('has not been used'))
+		return `Enable the Cloud Firestore API for project "${projectId}".`;
+	if (body.includes('does not exist') || status === 404)
+		return `No Firestore database found in project "${projectId}". Check FIREBASE_PROJECT_ID (the project ID, not its name) and create the database under Build → Firestore Database.`;
+	if (body.includes('Datastore Mode'))
+		return 'The database is in Datastore mode; it must be a Firestore (Native mode) database.';
+	if (status === 403)
+		return 'The service account lacks permission. Grant it the "Cloud Datastore User" role in Google Cloud IAM.';
+	return 'Firestore rejected the write.';
 }
 
 // ---------------------------------------------------------------------------
@@ -190,6 +238,18 @@ export async function uploadFile(path: string, body: ArrayBuffer, contentType: s
 		headers: { authorization: `Bearer ${token}`, 'content-type': contentType },
 		body
 	});
-	if (!res.ok) throw new Error(`Storage upload failed (${res.status}): ${await res.text()}`);
+	if (!res.ok) {
+		const body = await res.text();
+		throw new GoogleApiError(
+			'storage',
+			res.status,
+			body,
+			res.status === 404
+				? `Bucket "${cfg.storageBucket}" not found. Check FIREBASE_STORAGE_BUCKET (Build → Storage shows the name).`
+				: res.status === 403
+					? 'The service account cannot write to the bucket. Grant it "Storage Object Creator".'
+					: 'Cloud Storage rejected the upload.'
+		);
+	}
 	return `gs://${cfg.storageBucket}/${path}`;
 }

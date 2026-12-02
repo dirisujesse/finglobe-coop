@@ -58,7 +58,8 @@ export const actions: Actions = {
 			// TODO: notify the owner by email / SMS here once that integration is built.
 			return { ref };
 		} catch (err) {
-			console.error('[register] failed to save application', err);
+			// The message includes Google's response and a hint; see Workers → Logs in the Cloudflare dashboard.
+			console.error('[register] failed to save application:', err instanceof Error ? err.message : err);
 			const message =
 				err instanceof FirebaseConfigError
 					? 'Online applications are not available right now. Please contact us on WhatsApp 0703 057 9640.'

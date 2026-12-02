@@ -11,6 +11,7 @@
 		INVESTMENT_TENURES,
 		LAST_STEP,
 		LIQUIDATION_OPTIONS,
+		NOK_RELATIONSHIPS,
 		SAVINGS_TENURES,
 		SOURCES,
 		STEPS,
@@ -675,9 +676,32 @@
 						{:else if step === 4}
 							<div class="grid g240">
 								{@render text('nokName', 'Full name', { required: true })}
-								{@render text('nokRel', 'Relationship', { placeholder: 'Spouse, sibling, parent…' })}
+								<label class="field">
+									<span class="label">Relationship</span>
+									<select bind:value={f.nokRel} onchange={() => clearError('nokRel')}>
+										<option value="">Select relationship</option>
+										{#each NOK_RELATIONSHIPS as r (r)}<option value={r}>{r}</option>{/each}
+									</select>
+								</label>
 							</div>
-							{@render text('nokAddress', 'Address', { required: true })}
+							<div class="group">
+								{#if f.nokSameAddress}
+									<label class="field">
+										<span class="label">Address&nbsp;<span class="req">*</span></span>
+										<input value={f.address} disabled />
+									</label>
+								{:else}
+									{@render text('nokAddress', 'Address', { required: true })}
+								{/if}
+								<label class="same-address">
+									<input
+										type="checkbox"
+										bind:checked={f.nokSameAddress}
+										onchange={() => clearError('nokAddress')}
+									/>
+									Same as my residential address
+								</label>
+							</div>
 							<div class="grid g240">
 								{@render text('nokPhone', 'Phone number(s)', { required: true, type: 'tel' })}
 								{@render text('nokEmail', 'Email address', { type: 'email' })}
@@ -1006,6 +1030,25 @@
 	.field select {
 		padding: 0 12px;
 		background: #fff;
+	}
+	.field input:disabled {
+		color: var(--muted);
+		background: var(--line-soft);
+	}
+	.same-address {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		align-self: flex-start;
+		font-size: 14.5px;
+		cursor: pointer;
+	}
+	.same-address input {
+		width: 20px;
+		height: 20px;
+		margin: 0;
+		accent-color: var(--blue);
+		cursor: pointer;
 	}
 	.field input.white {
 		background: #fff;

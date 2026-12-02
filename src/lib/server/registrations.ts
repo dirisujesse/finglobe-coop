@@ -5,6 +5,7 @@ import {
 	DECLARATIONS,
 	INVESTMENT_TENURES,
 	LIQUIDATION_OPTIONS,
+	NOK_RELATIONSHIPS,
 	MAX_AMOUNT,
 	SAVINGS_TENURES,
 	SOURCES,
@@ -70,8 +71,9 @@ export function parseForm(raw: unknown): RegistrationForm | null {
 		shAmt: digits(r.shAmt),
 		shDate: isoDate(r.shDate),
 		nokName: str(r.nokName, 150),
-		nokRel: str(r.nokRel, 60),
-		nokAddress: str(r.nokAddress, 300),
+		nokRel: oneOf(r.nokRel, NOK_RELATIONSHIPS),
+		nokSameAddress: r.nokSameAddress === true,
+		nokAddress: r.nokSameAddress === true ? str(r.address, 300) : str(r.nokAddress, 300),
 		nokPhone: str(r.nokPhone, 100),
 		nokEmail: str(r.nokEmail, 254).toLowerCase(),
 		signature: str(r.signature, 200),
@@ -152,6 +154,7 @@ function toDocument(ref: string, f: RegistrationForm, photo: Record<string, unkn
 			name: f.nokName,
 			relationship: f.nokRel,
 			address: f.nokAddress,
+			sameAddressAsApplicant: f.nokSameAddress,
 			phone: f.nokPhone,
 			email: f.nokEmail
 		},
@@ -177,8 +180,14 @@ export async function saveRegistration(f: RegistrationForm, photo: File | null):
 		if (photo) {
 			if (isStorageConfigured()) {
 				const path = `${COLLECTION}/${ref}/passport.${PHOTO_TYPES[photo.type]}`;
-				const uri = await uploadFile(path, await photo.arrayBuffer(), photo.type);
-				photoInfo = { uri, path, contentType: photo.type, size: photo.size };
+				try {
+					const uri = await uploadFile(path, await photo.arrayBuffer(), photo.type);
+					photoInfo = { uri, path, contentType: photo.type, size: photo.size };
+				} catch (err) {
+					// A photo problem must not lose the application; staff can collect the photo later.
+					console.error(`[registrations] ${ref}: passport photo upload failed`, err);
+					photoInfo = { stored: false, reason: 'upload-failed' };
+				}
 			} else {
 				// Keep the application; note that a photo was supplied but could not be stored.
 				console.warn(`[registrations] ${ref}: photo received but FIREBASE_STORAGE_BUCKET is not set`);
