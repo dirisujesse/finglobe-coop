@@ -3,6 +3,8 @@
 	import { deserialize } from '$app/forms';
 	import { page } from '$app/state';
 	import Logo from '#lib/components/Logo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import { track } from '#lib/analytics.ts';
 	import {
 		BANKS,
 		CATEGORIES,
@@ -106,7 +108,9 @@
 		// Chain saves so the first one's new id is known before the next runs.
 		saving = saving
 			.then(async () => {
+				const isNew = draftId === null;
 				draftId = await s.saveDraft(draftId, data);
+				if (isNew) track('registration_start', { membership: data.form.cat || undefined });
 			})
 			.catch(() => {});
 	}
@@ -133,6 +137,7 @@
 	}
 
 	function resume(d: Draft) {
+		track('registration_resume', { step: d.step + 1 });
 		const p = d.photo ? new File([d.photo], 'passport.jpg', { type: d.photo.type || 'image/jpeg' }) : null;
 		open({ step: d.step, form: d.form, photo: p, id: d.id });
 	}
@@ -147,6 +152,7 @@
 	/** Deletes the current draft (if any) and returns to a blank step 1. */
 	async function startOver() {
 		if (!confirm('Clear everything you have entered and start again?')) return;
+		track('registration_start_over', { step: step + 1 });
 		clearTimeout(saveTimer);
 		await saving;
 		if (draftId !== null) await store?.deleteDraft(draftId);
@@ -261,11 +267,16 @@
 		if (Object.keys(found).length) {
 			errors = found;
 			message = '';
+			track('registration_error', { step: step + 1, kind: 'validation' });
 			return;
 		}
 		errors = {};
 		message = '';
-		if (step < LAST_STEP) return goTo(step + 1);
+		if (step < LAST_STEP) {
+			// Funnel: which steps people complete, and where they drop off.
+			track('registration_step', { step: step + 1, step_name: STEPS[step].label, membership: f.cat || undefined });
+			return goTo(step + 1);
+		}
 		await submit();
 	}
 
@@ -295,6 +306,12 @@
 			if (result.type === 'success' && typeof result.data?.ref === 'string') {
 				receipt = { ref: result.data.ref, firstName: f.firstName.trim(), channel: f.channel };
 				view = 'done';
+				// GA4's recommended event for completed sign-ups; mark it as a key event in Firebase.
+				track('sign_up', {
+					method: 'membership_form',
+					membership: f.cat || undefined,
+					with_photo: Boolean(photo)
+				});
 				// The application is on the server now; drop the local copy and its bank details.
 				clearTimeout(saveTimer);
 				await saving;
@@ -307,13 +324,16 @@
 				window.scrollTo({ top: 0 });
 			} else if (result.type === 'failure') {
 				const data = result.data ?? {};
+				track('registration_error', { step: step + 1, kind: res.status >= 500 ? 'server' : 'rejected' });
 				message = typeof data.message === 'string' ? data.message : 'Please check your details.';
 				if (typeof data.step === 'number' && data.step !== step) await goTo(data.step);
 				errors = (data.errors as FieldErrors | undefined) ?? {};
 			} else {
+				track('registration_error', { step: step + 1, kind: 'server' });
 				message = 'Something went wrong while sending your application. Please try again.';
 			}
 		} catch {
+			track('registration_error', { step: step + 1, kind: 'network' });
 			message = 'We could not reach the server. Check your connection and try again.';
 		} finally {
 			submitting = false;
@@ -452,10 +472,11 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Membership application — FinGlobe Cooperative</title>
-	<meta name="robots" content="noindex" />
-</svelte:head>
+<Seo
+	title="Become a Member | FinGlobe Cooperative Application"
+	description="Apply online to join FinGlobe Cooperative in Benin City as an Investor (fixed 10% p.a.) or a Cooperator (savings, shares and profit share). Takes about 8 minutes."
+	path="/register"
+/>
 
 {#snippet text(
 	key: 'surname' | 'firstName' | 'otherNames' | 'address' | 'email' | 'whatsapp' | 'otherPhone' | 'otherSource' | 'acctName' | 'nokName' | 'nokRel' | 'nokAddress' | 'nokPhone' | 'nokEmail',

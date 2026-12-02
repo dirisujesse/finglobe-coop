@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
+	import { track } from '#lib/analytics.ts';
+	import { SITE, absoluteUrl } from '#lib/site.ts';
 	import { formatNaira, INTEREST_RATE } from '#lib/registration.ts';
 
 	const presidentPhoto = '/images/president.jpg';
@@ -16,10 +19,73 @@
 		}
 	});
 
+	/** schema.org description of the cooperative, so search engines can show its details directly. */
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'FinancialService',
+				'@id': `${SITE.url}/#organization`,
+				name: SITE.name,
+				legalName: SITE.legalName,
+				alternateName: ['FinGlobe', 'FinGlobe MPCSL', 'FinGlobe Multi-Purpose Cooperative Society'],
+				description:
+					'A multipurpose cooperative society of academics and professionals in Benin City, Edo State. Members invest in short-term gilt-edged securities at a fixed 10% per annum, save monthly, hold shares and share in annual profits.',
+				url: `${SITE.url}/`,
+				logo: absoluteUrl('/icon-512.png'),
+				image: absoluteUrl(SITE.ogImage),
+				email: SITE.email,
+				telephone: SITE.phones[0],
+				foundingDate: SITE.foundingYear,
+				identifier: { '@type': 'PropertyValue', name: 'Registration number (Edo State)', value: SITE.registrationNumber },
+				address: { '@type': 'PostalAddress', ...SITE.address },
+				areaServed: { '@type': 'Country', name: 'Nigeria' },
+				currenciesAccepted: 'NGN',
+				knowsAbout: ['Cooperative society', 'Savings', 'Investment', 'Shareholding', 'Real estate', 'Mortgage advice'],
+				contactPoint: [
+					...SITE.phones.map((telephone) => ({
+						'@type': 'ContactPoint',
+						telephone,
+						contactType: 'customer service',
+						areaServed: 'NG',
+						availableLanguage: 'English'
+					})),
+					{ '@type': 'ContactPoint', telephone: SITE.whatsapp, contactType: 'customer service', contactOption: 'WhatsApp' }
+				],
+				founder: { '@id': `${SITE.url}/#president` },
+				employee: { '@id': `${SITE.url}/#president` }
+			},
+			{
+				'@type': 'Person',
+				'@id': `${SITE.url}/#president`,
+				name: SITE.president.name,
+				jobTitle: SITE.president.jobTitle,
+				description: SITE.president.description,
+				image: absoluteUrl(presidentPhoto),
+				worksFor: { '@id': `${SITE.url}/#organization` },
+				affiliation: { '@type': 'CollegeOrUniversity', name: 'University of Benin' }
+			},
+			{
+				'@type': 'WebSite',
+				'@id': `${SITE.url}/#website`,
+				url: `${SITE.url}/`,
+				name: SITE.name,
+				inLanguage: 'en-NG',
+				publisher: { '@id': `${SITE.url}/#organization` }
+			}
+		]
+	};
+
 	// Returns calculator
 	let amount = $state(1_000_000);
 	let months = $state(12);
 	const interest = $derived((amount * INTEREST_RATE * months) / 12);
+	let calculatorUsed = false;
+	function usedCalculator() {
+		if (calculatorUsed) return;
+		calculatorUsed = true;
+		track('calculator_use');
+	}
 
 	const benefits = [
 		['Gilt-edged investments', 'Funds go into short-term, riskless financial-market securities.'],
@@ -79,13 +145,12 @@
 	];
 </script>
 
-<svelte:head>
-	<title>FinGlobe Cooperative — finglobecoop.com</title>
-	<meta
-		name="description"
-		content="FinGlobe is a multipurpose cooperative of academics and professionals in Benin City. Fixed 10% per annum returns on short-term gilt-edged securities, liquidated within 24 working hours."
-	/>
-</svelte:head>
+<Seo
+	title="FinGlobe Cooperative, Benin City | Fixed 10% Returns"
+	description="Join FinGlobe Multi-Purpose Cooperative Society in Benin City, Edo State. Earn a fixed 10% per annum on gilt-edged investments, with payouts within 24 working hours and no hidden charges."
+	path="/"
+	{jsonLd}
+/>
 
 <div class="page">
 	<header class="site-header">
@@ -150,6 +215,7 @@
 							max="20000000"
 							step="50000"
 							bind:value={amount}
+							onchange={usedCalculator}
 						/>
 						<div class="range-ends"><span>₦100k</span><span>₦20m</span></div>
 					</div>
@@ -162,7 +228,10 @@
 									role="radio"
 									aria-checked={months === m}
 									class:active={months === m}
-									onclick={() => (months = m)}>{m} months</button
+									onclick={() => {
+										months = m;
+										usedCalculator();
+									}}>{m} months</button
 								>
 							{/each}
 						</div>
@@ -302,11 +371,19 @@
 		</section>
 
 		<section id="president" class="container president">
-			<div class="portrait" style:--photo="url({presidentPhoto})">
-				<div class="caption">
+			<figure class="portrait">
+				<img
+					src={presidentPhoto}
+					alt="Portrait of Dr. Osamede Success Abusomwan, President of FinGlobe Cooperative"
+					width="898"
+					height="900"
+					loading="lazy"
+					decoding="async"
+				/>
+				<figcaption class="caption">
 					<b>Dr. Osamede Success Abusomwan</b><br /><span>President, FinGlobe MPCSL</span>
-				</div>
-			</div>
+				</figcaption>
+			</figure>
 			<div class="bio">
 				<span class="eyebrow">MEET THE PRESIDENT</span>
 				<h2>Led by a professor of monetary and financial economics.</h2>
@@ -1027,13 +1104,24 @@
 		max-width: 460px;
 		width: 100%;
 		border-radius: 24px;
-		background: #14171f var(--photo) center 30% / cover no-repeat;
+		background: #14171f;
 		display: flex;
 		align-items: flex-end;
 		padding: 20px;
+		margin: 0;
 		overflow: hidden;
+		position: relative;
+	}
+	.portrait img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center 30%;
 	}
 	.caption {
+		position: relative;
 		background: #fff;
 		border-radius: 14px;
 		padding: 14px 16px;

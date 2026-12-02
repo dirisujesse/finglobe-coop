@@ -27,6 +27,8 @@
 		"wrangler": "^4.170.0"
 	},
 	"dependencies": {
+		"@firebase/analytics": "0.10.25",
+		"@firebase/app": "0.16.2",
 		"dexie": "^4.4.7"
 	}
 }

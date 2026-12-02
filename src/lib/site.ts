@@ -1,0 +1,32 @@
+/**
+ * Facts about the cooperative used for SEO tags, structured data and the sitemap.
+ * Keep these identical to what appears on the page and on the Google Business Profile
+ * (consistent name/address/phone helps local search ranking).
+ */
+export const SITE = {
+	/** Canonical origin. Search engines are told this is the main address of every page. */
+	url: 'https://finglobecoop.com',
+	name: 'FinGlobe Cooperative',
+	legalName: 'FinGlobe Multi-Purpose Cooperative Society Ltd',
+	registrationNumber: '0094036',
+	foundingYear: '2013',
+	email: 'finglobecooperative2013@gmail.com',
+	phones: ['+2348149831092', '+2348071213866'],
+	whatsapp: '+2347030579640',
+	address: {
+		streetAddress: 'FinGlobe Hall, Suite 19, Mammy Lane, NASST, Isiohor',
+		addressLocality: 'Benin City',
+		addressRegion: 'Edo State',
+		addressCountry: 'NG'
+	},
+	president: {
+		name: 'Dr. Osamede Success Abusomwan',
+		jobTitle: 'President',
+		description:
+			'Associate Professor of Monetary and Financial Economics at the University of Benin.'
+	},
+	ogImage: '/og-image.png',
+	locale: 'en_NG'
+} as const;
+
+export const absoluteUrl = (path: string) => new URL(path, SITE.url).href;

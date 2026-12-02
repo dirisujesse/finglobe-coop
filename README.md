@@ -28,6 +28,47 @@ Built with SvelteKit 3 (Svelte 5), stored in Firebase Firestore, deployed to Clo
 - A hidden honeypot field silently drops bot submissions.
 - Owner email/SMS notification is not built yet; the hook point is marked with a `TODO` in the action.
 
+## SEO
+
+- Page titles, descriptions, canonical URLs, Open Graph / Twitter cards: `src/lib/components/Seo.svelte`.
+- Business facts used for SEO (canonical domain, address, phones, registration number):
+  `src/lib/site.ts`. The canonical domain is `https://finglobecoop.com`; change it there if needed.
+- Structured data (schema.org JSON-LD: `FinancialService`, `Person`, `WebSite`) on the home page.
+- `robots.txt`, `/sitemap.xml` (built at deploy), `manifest.webmanifest`, icons and the share image
+  `og-image.png` live in `static/`.
+- The home page is prerendered to static HTML for fast loads.
+
+After the domain is live:
+
+1. **Google Search Console**: add `finglobecoop.com` as a *Domain* property (verify with the DNS TXT
+   record in Cloudflare DNS), then submit `https://finglobecoop.com/sitemap.xml`.
+2. **Bing Webmaster Tools**: import the site from Search Console.
+3. **Google Business Profile**: create/claim the listing with exactly the name, address and phone in
+   `src/lib/site.ts` and link the website. This drives "cooperative in Benin City" searches and Maps.
+4. Check the structured data with Google's Rich Results Test and the share preview with
+   the Facebook Sharing Debugger / LinkedIn Post Inspector.
+
+## Analytics
+
+Firebase Analytics (GA4, measurement ID `G-N7C3LMRQN7`) loads lazily, in production only, never on
+localhost (`src/lib/analytics.ts`). No personal details are sent. Events:
+
+| Event                     | When                                          | Parameters                       |
+| ------------------------- | --------------------------------------------- | -------------------------------- |
+| `page_view`               | every page (first one sent by gtag on load)   | page_location, page_title        |
+| `cta_click`               | any "join" link to `/register`                | location (section), membership   |
+| `contact`                 | phone / WhatsApp / email link                 | method, location                 |
+| `calculator_use`          | first use of the returns calculator           |                                  |
+| `registration_start`      | first change to a new application             | membership                       |
+| `registration_step`       | a step is completed                           | step, step_name, membership      |
+| `registration_resume`     | a saved draft is continued                    | step                             |
+| `registration_start_over` | "Start over"                                  | step                             |
+| `registration_error`      | validation, rejection, server or network error | step, kind                      |
+| `sign_up`                 | application submitted successfully            | method, membership, with_photo   |
+
+In the Firebase console (Analytics → Events), mark `sign_up` as a **key event**, and register
+`membership`, `step`, `step_name`, `location`, `method` and `kind` as custom dimensions to report on them.
+
 ## Configuration
 
 Create a Firebase project with Firestore enabled. Then generate a service account key:
