@@ -252,3 +252,58 @@ export async function entryDetail(db: DB, id: number) {
 		.all<{ id: number; account: string; account_name: string; member_id: number | null; loan_id: number | null; investment_id: number | null; debit: number; credit: number }>();
 	return { entry, lines };
 }
+
+// ---------------------------------------------------------------------------
+// Dashboard trends
+
+/** The last `n` calendar months as 'YYYY-MM', oldest first, ending with the month of `today`. */
+export function lastMonths(today: string, n = 12) {
+	const [y, m] = today.split('-').map(Number);
+	return Array.from({ length: n }, (_, i) => {
+		const t = y * 12 + (m - 1) - (n - 1 - i);
+		return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`;
+	});
+}
+
+/**
+ * Money received into and paid out of cash and bank accounts per month. Reversed entries and the
+ * reversals themselves are left out, so a corrected mistake doesn't inflate both sides.
+ */
+export async function monthlyCashflow(db: DB, today: string, n = 12) {
+	const months = lastMonths(today, n);
+	const { results } = await db
+		.prepare(
+			`SELECT substr(e.entry_date, 1, 7) AS month, SUM(l.debit) AS cash_in, SUM(l.credit) AS cash_out
+			 FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id JOIN accounts a ON a.code = l.account
+			 WHERE a.is_cash = 1 AND e.entry_date >= ? AND e.entry_date <= ? AND e.reversed_by IS NULL AND e.type != 'reversal'
+			 GROUP BY month`
+		)
+		.bind(months[0] + '-01', today)
+		.all<{ month: string; cash_in: number; cash_out: number }>();
+	const by = new Map(results.map((r) => [r.month, r]));
+	return months.map((month) => ({ month, in: by.get(month)?.cash_in ?? 0, out: by.get(month)?.cash_out ?? 0 }));
+}
+
+/** Total member savings at the end of each month. */
+export async function savingsTrend(db: DB, today: string, n = 12) {
+	const months = lastMonths(today, n);
+	const start = months[0] + '-01';
+	const opening = await db
+		.prepare(`SELECT COALESCE(SUM(l.credit - l.debit), 0) AS b FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id WHERE l.account = '${ACC.SAVINGS}' AND e.entry_date < ?`)
+		.bind(start)
+		.first<{ b: number }>();
+	const { results } = await db
+		.prepare(
+			`SELECT substr(e.entry_date, 1, 7) AS month, SUM(l.credit - l.debit) AS net
+			 FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id
+			 WHERE l.account = '${ACC.SAVINGS}' AND e.entry_date >= ? AND e.entry_date <= ? GROUP BY month`
+		)
+		.bind(start, today)
+		.all<{ month: string; net: number }>();
+	const by = new Map(results.map((r) => [r.month, r.net]));
+	let balance = opening?.b ?? 0;
+	return months.map((month) => {
+		balance += by.get(month) ?? 0;
+		return { month, value: balance };
+	});
+}

@@ -27,7 +27,7 @@ export async function getSettings(db: DB): Promise<Settings> {
 	};
 }
 
-export async function saveSettings(db: DB, values: Partial<Record<keyof Settings, string>>) {
+export async function saveSettings(db: DB, values: Partial<Record<keyof Settings | 'settings_reviewed' | 'onboarding_dismissed', string>>) {
 	const stmts = Object.entries(values).map(([k, v]) =>
 		db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').bind(k, String(v))
 	);

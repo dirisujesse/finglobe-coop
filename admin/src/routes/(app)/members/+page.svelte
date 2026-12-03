@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { badge, fullName, naira } from '#lib/backoffice.ts';
 	import type { PageProps } from './$types';
 
@@ -57,7 +58,13 @@
 				</table>
 			</div>
 		{:else}
-			<p class="empty">No members found. Approve an application or <a href="/members/new">add a member</a>.</p>
+			{#if data.q || data.category || data.status !== 'active'}
+				<EmptyState icon="users" title="No members match">Try a different search or filter.</EmptyState>
+			{:else}
+				<EmptyState icon="users" title="No members yet" action={{ href: '/members/new', label: 'Add a member' }}>
+					Approve a website application to create a member automatically, or add members who joined offline.
+				</EmptyState>
+			{/if}
 		{/if}
 	</div>
 </div>

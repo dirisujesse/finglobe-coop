@@ -20,7 +20,8 @@ export const actions: Actions = {
 				registration_fee: String(form.moneyOrZero('registration_fee', 'Registration fee')),
 				min_monthly_savings: String(form.moneyOrZero('min_monthly_savings', 'Minimum monthly savings')),
 				min_shareholding: String(form.moneyOrZero('min_shareholding', 'Minimum shareholding')),
-				require_2fa: form.bool('require_2fa') ? '1' : '0'
+				require_2fa: form.bool('require_2fa') ? '1' : '0',
+				settings_reviewed: '1'
 			};
 			await saveSettings(db, values);
 			return values;

@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const { results } = await db
 		.prepare('SELECT id, email, name, role, active, totp_enabled, created_at, last_login_at FROM staff ORDER BY active DESC, role, email')
 		.all<{ id: number; email: string; name: string; role: string; active: number; totp_enabled: number; created_at: string; last_login_at: string | null }>();
-	return { staff: results, domain: STAFF_DOMAIN };
+	return { staff: results, domain: STAFF_DOMAIN, me: locals.staff!.staffId };
 };
 
 /** Refuses changes that would leave nobody able to administer the back office. */

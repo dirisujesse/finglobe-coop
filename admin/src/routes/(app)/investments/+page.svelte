@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { badge, fmtDate, label, naira, percent } from '#lib/backoffice.ts';
 	import type { PageProps } from './$types';
 
@@ -37,7 +38,9 @@
 				</table>
 			</div>
 		{:else}
-			<p class="empty">No investments here.</p>
+			<EmptyState icon="growth" title={data.status === 'active' ? 'No active investments' : 'Nothing here'}>
+				{data.status === 'active' ? 'Investments are placed from a member’s page (New investment tab) at the fixed rate in Settings.' : 'No investments match this filter.'}
+			</EmptyState>
 		{/if}
 	</div>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { enhance } from '$app/forms';
 	import { badge, fmtDateTime } from '#lib/backoffice.ts';
 	import type { PageProps } from './$types';
@@ -54,7 +55,9 @@
 				</table>
 			</div>
 		{:else}
-			<p class="empty">No {data.status === 'all' ? '' : data.status} applications{data.q ? ` matching “${data.q}”` : ''}.</p>
+			<EmptyState icon="inbox" title={data.q ? `No applications match “${data.q}”` : data.status === 'pending' ? 'You’re all caught up' : `No ${data.status === 'all' ? '' : data.status} applications`}>
+				{data.status === 'pending' && !data.q ? 'New applications from the website appear here within a minute of being submitted.' : ''}
+			</EmptyState>
 		{/if}
 	</div>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { badge, fmtDate, naira, percent } from '#lib/backoffice.ts';
 	import type { PageProps } from './$types';
 
@@ -40,7 +41,11 @@
 				</table>
 			</div>
 		{:else}
-			<p class="empty">No loans here.</p>
+			{#if data.status === 'active' || data.status === 'all'}
+				<EmptyState icon="loan" title="No loans yet">Loans are disbursed from a member’s page (New loan tab). A member can borrow up to their savings plus shares, less what they already owe.</EmptyState>
+			{:else}
+				<EmptyState icon="loan" title="Nothing here">No loans are {data.status === 'arrears' ? 'in arrears' : data.status}.</EmptyState>
+			{/if}
 		{/if}
 	</div>
 </div>

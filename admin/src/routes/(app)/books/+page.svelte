@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { page } from '$app/state';
 	import { fmtDate, naira } from '#lib/backoffice.ts';
 	import type { PageProps } from './$types';
@@ -50,7 +51,9 @@
 				</table>
 			</div>
 		{:else}
-			<p class="empty">No vouchers in this period.</p>
+			<EmptyState icon="book" title="No vouchers in this period" action={{ href: '/books/new', label: 'Record income or expense' }}>
+				Member transactions are recorded from each member’s page; other income, expenses and opening balances from here. Try widening the dates.
+			</EmptyState>
 		{/if}
 	</div>
 	{#if data.page > 1 || data.more}
