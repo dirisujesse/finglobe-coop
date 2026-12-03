@@ -24,7 +24,7 @@ export const SITE = {
 		name: 'Dr. Osamede Success Abusomwan',
 		jobTitle: 'President',
 		description:
-			'Associate Professor of Monetary and Financial Economics at the University of Benin.'
+			'Associate Professor of Monetary and Financial Economics at the University of Benin and former Operations Manager at United Bank for Africa Plc (UBA).'
 	},
 	ogImage: '/og-image.png',
 	locale: 'en_NG'

@@ -395,17 +395,34 @@
 			</figure>
 			<div class="bio">
 				<span class="eyebrow">MEET THE PRESIDENT</span>
-				<h2>Led by a professor of monetary and financial economics.</h2>
+				<h2>Academic Excellence. Banking Experience. Professional Leadership.</h2>
 				<p>
-					Dr. Abusomwan is an Associate Professor of Monetary and Financial Economics at the
-					University of Benin. He holds a first degree in Banking and Finance, a Masters in Economics
-					and Statistics, and a PhD in Monetary/Financial Economics.
+					FinGlobe MPCSL is led by Dr. O. S. Abusomwan, an Associate Professor of Monetary and
+					Financial Economics at the University of Benin, whose academic expertise and professional
+					banking experience provide valuable leadership for the Society’s financial and investment
+					activities.
 				</p>
 				<p>
-					Before academia he was Operations Manager at United Bank for Africa Plc, where he was named
-					best staff in training at the Marina head office and served as Brand Champion and Standards
-					Organisation of Nigeria representative. He leads a management team of seasoned financial,
-					investment and real-estate experts.
+					Dr. Abusomwan holds a Bachelor’s degree in Banking and Finance, a Master’s degree in
+					Economics and Statistics, and a PhD in Monetary and Financial Economics.
+				</p>
+				<p>
+					Before venturing into academia, he served as Operations Manager at United Bank for Africa Plc
+					(UBA), where he distinguished himself professionally, earning recognition as Best Trainee at
+					the bank’s Head Office, Marina, Lagos. He also served as Brand Champion and as UBA’s
+					representative to the Standards Organisation of Nigeria.
+				</p>
+				<p>
+					Under his leadership, FinGlobe is supported by a management team comprising seasoned
+					professionals and experts in economics, finance, investment management and real estate.
+				</p>
+				<p>
+					The combination of academic scholarship, practical banking experience and multidisciplinary
+					professional expertise provides a strong foundation for the Society’s commitment to prudent
+					investment management, financial security, transparency and sustainable wealth creation.
+				</p>
+				<p class="closing">
+					At FinGlobe, sound financial decisions begin with knowledge, experience and integrity.
 				</p>
 				<blockquote>“Wouldn’t you rather join us?”</blockquote>
 			</div>
@@ -1153,7 +1170,21 @@
 	.bio {
 		display: flex;
 		flex-direction: column;
-		gap: 22px;
+		gap: 18px;
+	}
+	.bio .closing {
+		font-weight: 600;
+		color: var(--navy);
+	}
+	/* The biography is long: keep the portrait in view beside it on wide screens. */
+	@media (min-width: 960px) {
+		.president {
+			align-items: start;
+		}
+		.portrait {
+			position: sticky;
+			top: 96px;
+		}
 	}
 	.bio h2 {
 		font-size: clamp(30px, 3.6vw, 44px);
