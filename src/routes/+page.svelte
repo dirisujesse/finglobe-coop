@@ -375,8 +375,8 @@
 				<img
 					src={presidentPhoto}
 					alt="Portrait of Dr. Osamede Success Abusomwan, President of FinGlobe Cooperative"
-					width="998"
-					height="1000"
+					width="1200"
+					height="1500"
 					loading="lazy"
 					decoding="async"
 				/>
