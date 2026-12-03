@@ -19,6 +19,7 @@ export const ACC = {
 	INVESTMENTS: '2100',
 	SHARES: '3000',
 	SURPLUS: '3100',
+	OPENING: '3200',
 	LOAN_INTEREST: '4000',
 	REG_FEES: '4100',
 	OTHER_INCOME: '4200',
@@ -40,7 +41,8 @@ export type EntryType =
 	| 'income'
 	| 'expense'
 	| 'journal'
-	| 'reversal';
+	| 'reversal'
+	| 'opening_balance';
 
 export { ENTRY_LABELS } from '#lib/backoffice.ts';
 
@@ -49,6 +51,8 @@ export interface Line {
 	debit?: number;
 	credit?: number;
 	memberId?: number | null;
+	/** Link to a member by number instead (e.g. one inserted in the same batch). */
+	memberNo?: string;
 	/** Link to a loan by id, or by the uid of a loan inserted in the same batch. */
 	loanId?: number | null;
 	loanUid?: string;
@@ -62,6 +66,7 @@ export interface EntryInput {
 	memo?: string;
 	reference?: string;
 	memberId?: number | null;
+	memberNo?: string;
 	createdBy: number;
 	reverses?: number;
 	lines: Line[];
@@ -89,15 +94,16 @@ export function entryStatements(db: DB, e: EntryInput): { uid: string; statement
 	const statements = [
 		db
 			.prepare(
-				'INSERT INTO journal_entries (uid, entry_date, type, memo, reference, member_id, reverses, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+				`INSERT INTO journal_entries (uid, entry_date, type, memo, reference, member_id, reverses, created_by)
+				 VALUES (?, ?, ?, ?, ?, COALESCE(?, (SELECT id FROM members WHERE member_no = ?)), ?, ?)`
 			)
-			.bind(uid, e.date, e.type, (e.memo ?? '').slice(0, 500), (e.reference ?? '').slice(0, 120), e.memberId ?? null, e.reverses ?? null, e.createdBy),
+			.bind(uid, e.date, e.type, (e.memo ?? '').slice(0, 500), (e.reference ?? '').slice(0, 120), e.memberId ?? null, e.memberNo ?? null, e.reverses ?? null, e.createdBy),
 		...e.lines.map((l) =>
 			db
 				.prepare(
 					`INSERT INTO journal_lines (entry_id, account, member_id, loan_id, investment_id, debit, credit) VALUES (
 						(SELECT id FROM journal_entries WHERE uid = ?),
-						?, ?,
+						?, COALESCE(?, (SELECT id FROM members WHERE member_no = ?)),
 						COALESCE(?, (SELECT id FROM loans WHERE uid = ?)),
 						COALESCE(?, (SELECT id FROM investments WHERE uid = ?)),
 						?, ?)`
@@ -106,6 +112,7 @@ export function entryStatements(db: DB, e: EntryInput): { uid: string; statement
 					uid,
 					l.account,
 					l.memberId ?? null,
+					l.memberNo ?? null,
 					l.loanId ?? null,
 					l.loanUid ?? null,
 					l.investmentId ?? null,
@@ -148,7 +155,12 @@ export async function loanPosition(db: DB, loanId: number) {
 		)
 		.bind(ACC.LOANS, ACC.LOAN_INTEREST, loanId)
 		.first<{ principal_outstanding: number; interest_received: number }>();
-	return { principalOutstanding: r?.principal_outstanding ?? 0, interestReceived: r?.interest_received ?? 0 };
+	const loan = await db.prepare('SELECT opening_interest_paid FROM loans WHERE id = ?').bind(loanId).first<{ opening_interest_paid: number }>();
+	return {
+		principalOutstanding: r?.principal_outstanding ?? 0,
+		// includes interest the member paid before the loan was imported
+		interestReceived: (r?.interest_received ?? 0) + (loan?.opening_interest_paid ?? 0)
+	};
 }
 
 export async function investmentPrincipal(db: DB, investmentId: number) {

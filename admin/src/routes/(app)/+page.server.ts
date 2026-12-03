@@ -43,8 +43,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 					{ done: setup?.reviewed === '1', label: 'Check interest rates, fees and limits', href: '/settings' }
 				]
 			: []),
-		{ done: (setup?.members ?? 0) > 0, label: 'Bring in your existing members', href: '/members/new' },
-		{ done: (setup?.cash_lines ?? 0) > 0, label: 'Record your opening cash and bank balances', href: '/books/new' }
+		{ done: (setup?.members ?? 0) > 0, label: 'Bring in your existing members and their balances', href: isAdmin ? '/import' : '/members/new' },
+		{ done: (setup?.cash_lines ?? 0) > 0, label: 'Record your opening cash and bank balances', href: isAdmin ? '/import?tab=cash' : '/books/new' }
 	];
 	return {
 		today: d,

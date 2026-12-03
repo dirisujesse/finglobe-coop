@@ -38,6 +38,7 @@
 		{
 			title: 'Administration',
 			items: [
+				{ href: '/import', label: 'Import data', icon: 'upload', role: 'admin' },
 				{ href: '/staff', label: 'Staff', icon: 'shield', role: 'admin' },
 				{ href: '/audit', label: 'Audit log', icon: 'clock', role: 'admin' },
 				{ href: '/settings', label: 'Settings', icon: 'settings', role: 'admin' }

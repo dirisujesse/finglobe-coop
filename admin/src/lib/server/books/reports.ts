@@ -141,7 +141,7 @@ export async function loanBook(db: DB, today: string, where = "ln.status = 'acti
 		.prepare(
 			`SELECT ln.*, m.member_no, m.first_name, m.surname,
 				COALESCE((SELECT SUM(debit - credit) FROM journal_lines WHERE loan_id = ln.id AND account = '${ACC.LOANS}'), 0) AS principal_outstanding,
-				COALESCE((SELECT SUM(credit - debit) FROM journal_lines WHERE loan_id = ln.id AND account = '${ACC.LOAN_INTEREST}'), 0) AS interest_received
+				COALESCE((SELECT SUM(credit - debit) FROM journal_lines WHERE loan_id = ln.id AND account = '${ACC.LOAN_INTEREST}'), 0) + ln.opening_interest_paid AS interest_received
 			 FROM loans ln JOIN members m ON m.id = ln.member_id WHERE ${where} ORDER BY ln.disbursed_on DESC, ln.id DESC`
 		)
 		.bind(...params)

@@ -209,5 +209,19 @@ INSERT INTO settings (key, value) VALUES
 	('min_monthly_savings', '2000000'),
 	('min_shareholding', '300000000'),
 	('require_2fa', '0');
+`,
+	/* 2: importing existing data */ `
+INSERT INTO accounts (code, name, type, is_cash, system) VALUES ('3200', 'Opening balances', 'equity', 0, 1);
+-- Interest a member had already paid on a loan before it was brought into the back office.
+ALTER TABLE loans ADD COLUMN opening_interest_paid INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE imports (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	kind TEXT NOT NULL,
+	filename TEXT NOT NULL DEFAULT '',
+	rows INTEGER NOT NULL,
+	as_of TEXT NOT NULL,
+	created_by INTEGER NOT NULL REFERENCES staff (id),
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
 `
 ];
