@@ -17,7 +17,7 @@
 	<p>
 		{notFound
 			? 'The link may be out of date. You can head back home or start your membership application.'
-			: 'Please try again in a moment. If it keeps happening, reach us on WhatsApp 0703 057 9640.'}
+			: 'Please try again in a moment. If it keeps happening, reach us on WhatsApp 0814 983 1092.'}
 	</p>
 	<div class="links">
 		<a href="/" class="btn primary">Back to home</a>

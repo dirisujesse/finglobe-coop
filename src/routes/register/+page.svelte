@@ -519,7 +519,7 @@
 		<div class="header-inner">
 			<a href="/" aria-label="FinGlobe Cooperative — home"><Logo size={32} /></a>
 			<span class="help"
-				>Need help? <a href="https://wa.me/2347030579640">WhatsApp 0703 057 9640</a></span
+				>Need help? <a href="https://wa.me/2348149831092">WhatsApp 0814 983 1092</a></span
 			>
 		</div>
 	</header>

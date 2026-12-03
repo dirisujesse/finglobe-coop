@@ -1,43 +1,45 @@
 {
-	"name": "finglobe-coop",
-	"version": "0.0.1",
-	"private": true,
-	"type": "module",
-	"imports": {
-		"#lib": "./src/lib/index.js",
-		"#lib/*": "./src/lib/*"
-	},
-	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"deploy": "npm run build && wrangler deploy",
-		"dev:admin": "npm run dev -w admin",
-		"build:admin": "npm run build -w admin",
-		"check:admin": "npm run check -w admin"
-	},
-	"devDependencies": {
-		"@cloudflare/workers-types": "^5.20261201.1",
-		"@sveltejs/adapter-cloudflare": "^9.0.1",
-		"@sveltejs/kit": "^3.2.0",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"svelte": "^5.57.3",
-		"svelte-check": "^4.7.8",
-		"typescript": "^6.0.3",
-		"vite": "^8.3.8",
-		"wrangler": "^4.170.0"
-	},
-	"dependencies": {
-		"@firebase/analytics": "0.10.25",
-		"@firebase/app": "0.16.2",
-		"dexie": "^4.4.7",
-		"@finglobe/shared": "*"
-	},
-	"workspaces": [
-		"packages/*",
-		"admin"
-	]
+  "name": "finglobe-coop",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "node init && vite dev",
+    "build": "node init && vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "deploy": "npm run build && wrangler deploy",
+    "dev:admin": "node init && npm run dev -w admin",
+    "build:admin": "node init && npm run build -w admin",
+    "check:admin": "npm run check -w admin"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@sveltejs/adapter-cloudflare": "^9.0.1",
+    "@sveltejs/kit": "^3.2.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8",
+    "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "@finglobe/shared": "*",
+    "@firebase/analytics": "0.10.25",
+    "@firebase/app": "0.16.2",
+    "dexie": "^4.4.7",
+    "dotenv": "^8.2.0",
+    "node-fetch": "^3.3.2"
+  },
+  "workspaces": [
+    "packages/*",
+    "admin"
+  ]
 }

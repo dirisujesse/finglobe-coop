@@ -390,7 +390,7 @@
 					decoding="async"
 				/>
 				<figcaption class="caption">
-					<b>Dr. Osamede Success Abusomwan</b><br /><span>President, FinGlobe MPCSL</span>
+					<b>Dr. O. S. Abusomwan</b><br /><span>President, FinGlobe MPCSL</span>
 				</figcaption>
 			</figure>
 			<div class="bio">
@@ -437,11 +437,15 @@
 					<a href="/register" class="btn btn-contact btn-lg">Become a member →</a>
 				</div>
 				<div class="contact-list">
-					<a href="tel:+2348149831092"
-						><span class="k">Call</span><span class="v">0814 983 1092 · 0807 121 3866</span></a
-					>
-					<a href="https://wa.me/2347030579640"
-						><span class="k">WhatsApp</span><span class="v">0703 057 9640</span></a
+					<div>
+						<span class="k">Call</span><span class="v phones"
+							><a href="tel:+2348149831092">0814 983 1092</a><a href="tel:+2348071213866"
+								>0807 121 3866</a
+							><a href="tel:+2349116710717">0911 671 0717</a></span
+						>
+					</div>
+					<a href="https://wa.me/2348149831092"
+						><span class="k">WhatsApp</span><span class="v">0814 983 1092</span></a
 					>
 					<a href="mailto:info@finglobecoop.com"
 						><span class="k">Email</span><span class="v">info@finglobecoop.com</span></a
@@ -1142,7 +1146,7 @@
 		background: #14171f;
 		display: flex;
 		align-items: flex-end;
-		padding: 20px;
+		padding: 12px;
 		margin: 0;
 		overflow: hidden;
 		position: relative;
@@ -1155,14 +1159,18 @@
 		object-fit: cover;
 		object-position: center 30%;
 	}
+	/* A small label tucked into the bottom corner so it never covers the face. */
 	.caption {
 		position: relative;
-		background: #fff;
+		background: rgba(255, 255, 255, 0.92);
 		border-radius: var(--radius-sm);
-		padding: 14px 16px;
-		font-size: 14px;
-		line-height: 1.4;
-		box-shadow: 0 10px 30px -10px rgba(14, 27, 61, 0.25);
+		padding: 6px 10px;
+		font-size: 11.5px;
+		line-height: 1.35;
+		box-shadow: 0 6px 18px -8px rgba(14, 27, 61, 0.3);
+	}
+	.caption span {
+		color: var(--text-2);
 	}
 	.caption span {
 		color: var(--muted);
@@ -1289,6 +1297,18 @@
 	}
 	.address {
 		line-height: 1.45;
+	}
+	.phones {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 4px;
+	}
+	.phones a {
+		color: #fff;
+	}
+	.phones a:hover {
+		text-decoration: underline;
 	}
 
 	/* Footer */
