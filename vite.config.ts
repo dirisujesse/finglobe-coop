@@ -3,6 +3,8 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	// Wrangler's local state (D1 database, simulated emails) must not trigger page reloads.
+	server: { watch: { ignored: ['**/.wrangler/**'] } },
 	plugins: [
 		sveltekit({
 			compilerOptions: {

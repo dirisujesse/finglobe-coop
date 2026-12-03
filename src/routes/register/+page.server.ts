@@ -7,6 +7,10 @@ import {
 	parseForm,
 	saveRegistration
 } from '#lib/server/registrations.ts';
+import { applicationAlert, applicationReceipt, sendMail } from '#lib/server/email.ts';
+import { getDb } from '#lib/server/db/index.ts';
+import { background, bindings } from '#lib/server/cf.ts';
+import { recordApplication } from '#lib/server/backoffice/applications.ts';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
@@ -54,8 +58,24 @@ export const actions: Actions = {
 		}
 
 		try {
-			const ref = await saveRegistration(form, photo);
-			// TODO: notify the owner by email / SMS here once that integration is built.
+			const saved = await saveRegistration(form, photo);
+			const { ref } = saved;
+
+			// Follow-up work runs after the response is sent; each step is independent and
+			// failures are logged, never shown to the applicant (their application is safe).
+			const followUp = async () => {
+				const tasks: [string, Promise<unknown>][] = [
+					['back office copy', getDb().then((db) => recordApplication(db, saved.document, saved.photoPath))],
+					['owner alert', sendMail({ ...applicationAlert(form, ref, Boolean(saved.photoPath)), to: bindings().NOTIFY_EMAIL || 'info@finglobecoop.com' })],
+					['applicant receipt', sendMail(applicationReceipt(form, ref))]
+				];
+				const results = await Promise.allSettled(tasks.map(([, t]) => t));
+				results.forEach((r, i) => {
+					if (r.status === 'rejected') console.error(`[register] ${ref}: ${tasks[i][0]} failed:`, r.reason instanceof Error ? r.reason.message : r.reason);
+				});
+			};
+			background(followUp());
+
 			return { ref };
 		} catch (err) {
 			// The message includes Google's response and a hint; see Workers → Logs in the Cloudflare dashboard.

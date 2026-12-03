@@ -419,7 +419,7 @@
 				tenures: INVESTMENT_TENURES,
 				tenureKey: 'invTenure',
 				liqKey: 'invLiq',
-				note: 'Liquidation within 24 working hours on written request to finglobecooperative2013@gmail.com. Liquidating before maturity attracts a 15% charge on accrued interest only.',
+				note: 'Liquidation within 24 working hours on written request to info@finglobecoop.com. Liquidating before maturity attracts a 15% charge on accrued interest only.',
 				estimate: Number(f.invAmt) > 0 ? estimatedInterest(Number(f.invAmt), f.invTenure) : undefined
 			},
 			{

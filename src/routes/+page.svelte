@@ -417,8 +417,8 @@
 					<a href="https://wa.me/2347030579640"
 						><span class="k">WhatsApp</span><span class="v">0703 057 9640</span></a
 					>
-					<a href="mailto:finglobecooperative2013@gmail.com" class="wrap"
-						><span class="k">Email</span><span class="v">finglobecooperative2013@gmail.com</span></a
+					<a href="mailto:info@finglobecoop.com"
+						><span class="k">Email</span><span class="v">info@finglobecoop.com</span></a
 					>
 					<div>
 						<span class="k">Visit</span><span class="v address"
@@ -1235,9 +1235,6 @@
 	.contact-list a:hover {
 		background: #a2212a;
 		color: #fff;
-	}
-	.contact-list .wrap {
-		flex-wrap: wrap;
 	}
 	.k {
 		color: #ffd3d5;

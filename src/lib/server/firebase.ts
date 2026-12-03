@@ -221,8 +221,85 @@ function firestoreHint(status: number, body: string, projectId: string) {
 	return 'Firestore rejected the write.';
 }
 
+/** Converts Firestore's typed REST values back to plain JS (timestamps become ISO strings). */
+export function fromValue(v: FirestoreValue | Record<string, unknown>): unknown {
+	const x = v as Record<string, unknown>;
+	if ('nullValue' in x) return null;
+	if ('booleanValue' in x) return x.booleanValue;
+	if ('integerValue' in x) return Number(x.integerValue);
+	if ('doubleValue' in x) return x.doubleValue;
+	if ('stringValue' in x) return x.stringValue;
+	if ('timestampValue' in x) return x.timestampValue;
+	if ('arrayValue' in x) return ((x.arrayValue as { values?: FirestoreValue[] }).values ?? []).map(fromValue);
+	if ('mapValue' in x) return fromFields((x.mapValue as { fields?: Record<string, FirestoreValue> }).fields ?? {});
+	return null;
+}
+
+const fromFields = (fields: Record<string, FirestoreValue>) =>
+	Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromValue(v)]));
+
+/** Lists every document in a collection (paged). Each item is the plain document plus its id. */
+export async function listDocuments(collection: string): Promise<{ id: string; data: Record<string, unknown> }[]> {
+	const cfg = config();
+	const token = await accessToken(cfg);
+	const out: { id: string; data: Record<string, unknown> }[] = [];
+	let pageToken = '';
+	do {
+		const url =
+			`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}` +
+			`/databases/(default)/documents/${encodeURIComponent(collection)}?pageSize=300` +
+			(pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '');
+		const res = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
+		if (!res.ok) {
+			const body = await res.text();
+			throw new GoogleApiError('firestore', res.status, body, firestoreHint(res.status, body, cfg.projectId));
+		}
+		const json = (await res.json()) as {
+			documents?: { name: string; fields?: Record<string, FirestoreValue> }[];
+			nextPageToken?: string;
+		};
+		for (const d of json.documents ?? []) {
+			out.push({ id: d.name.split('/').pop()!, data: fromFields(d.fields ?? {}) });
+		}
+		pageToken = json.nextPageToken ?? '';
+	} while (pageToken);
+	return out;
+}
+
+/** Updates some fields of a document, leaving the rest untouched. */
+export async function patchDocument(collection: string, documentId: string, data: Record<string, unknown>) {
+	const cfg = config();
+	const token = await accessToken(cfg);
+	const mask = Object.keys(data)
+		.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`)
+		.join('&');
+	const url =
+		`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}` +
+		`/databases/(default)/documents/${encodeURIComponent(collection)}/${encodeURIComponent(documentId)}?${mask}&currentDocument.exists=true`;
+	const res = await fetch(url, {
+		method: 'PATCH',
+		headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+		body: JSON.stringify({ fields: toFields(data) })
+	});
+	if (!res.ok) {
+		const body = await res.text();
+		throw new GoogleApiError('firestore', res.status, body, firestoreHint(res.status, body, cfg.projectId));
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Cloud Storage (Firebase Storage)
+
+/** Downloads a stored file (e.g. a passport photo) for display to signed-in staff. */
+export async function downloadFile(path: string): Promise<Response> {
+	const cfg = config();
+	if (!cfg.storageBucket) throw new FirebaseConfigError('FIREBASE_STORAGE_BUCKET is not set.');
+	const token = await accessToken(cfg);
+	return fetch(
+		`https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(cfg.storageBucket)}/o/${encodeURIComponent(path)}?alt=media`,
+		{ headers: { authorization: `Bearer ${token}` } }
+	);
+}
 
 /** Uploads a file to the configured bucket and returns its `gs://` URI. */
 export async function uploadFile(path: string, body: ArrayBuffer, contentType: string) {

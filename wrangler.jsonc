@@ -2,7 +2,21 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "finglobe-coop",
 	"compatibility_date": "2026-11-01",
-	"observability": { "enabled": true }
-	// Secrets (FIREBASE_PRIVATE_KEY etc.) are set with `wrangler secret put`, not here.
-	// See README.md → "Deploying to Cloudflare Workers".
+	"observability": { "enabled": true },
+
+	// Back-office database. Wrangler creates it on the first deploy if it doesn't exist yet;
+	// the app creates/updates its tables itself (src/lib/server/db/migrations.ts).
+	"d1_databases": [{ "binding": "DB", "database_name": "finglobe-backoffice" }],
+
+	// Cloudflare Email Sending, domain mail.finglobecoop.com.
+	"send_email": [
+		{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.finglobecoop.com"] }
+	],
+
+	"vars": {
+		// Where new-application alerts go (routes to the cooperative's Gmail).
+		"NOTIFY_EMAIL": "info@finglobecoop.com"
+	}
+	// Secrets (FIREBASE_*, AUTH_SECRET, ADMIN_EMAILS) are set in the dashboard or with
+	// `wrangler secret put`, not here. See README.md.
 }

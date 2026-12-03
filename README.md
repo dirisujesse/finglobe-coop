@@ -7,6 +7,7 @@ Built with SvelteKit 3 (Svelte 5), stored in Firebase Firestore, deployed to Clo
 | ----------- | -------------------------------------------------------------------------------- |
 | `/`         | Landing page with the returns calculator, membership comparison, contact details |
 | `/register` | Six-step membership application (`?cat=Investor` / `?cat=Cooperator` preselects) |
+| `/admin`    | Back office for staff (sign-in required; see below)                              |
 
 ## How the form works
 
@@ -26,7 +27,43 @@ Built with SvelteKit 3 (Svelte 5), stored in Firebase Firestore, deployed to Clo
   `registrations/{ref}/passport.jpg` in Cloud Storage **if** `FIREBASE_STORAGE_BUCKET` is set. Without a
   bucket the application is still saved, with `passportPhoto.stored = false`.
 - A hidden honeypot field silently drops bot submissions.
-- Owner email/SMS notification is not built yet; the hook point is marked with a `TODO` in the action.
+- After saving, the application is copied into the back office, an alert goes to `NOTIFY_EMAIL`
+  (info@finglobecoop.com) with Reply-To set to the applicant, and the applicant gets a confirmation
+  with their reference. These run after the response; a failure is logged, never shown to the applicant.
+
+## Email
+
+Sent with Cloudflare Email Sending from `no-reply@mail.finglobecoop.com` (binding `EMAIL` in
+`wrangler.jsonc`; templates in `src/lib/server/email.ts`). Replies go to `info@finglobecoop.com`, which
+Email Routing forwards to the cooperative's Gmail. In local development emails are printed to the terminal.
+
+## Back office (`/admin`)
+
+Staff sign in with a 6-digit code emailed to their **@finglobecoop.com** address, plus an authenticator-app
+code if they've turned on two-factor authentication (recovery codes are issued for lost phones; admins can
+require 2FA for everyone in Settings).
+
+| Area | What it does |
+| ---- | ------------ |
+| Dashboard | Cash, savings, investments, share capital, loans, surplus this year; maturing investments; loans in arrears |
+| Applications | Review website applications; approve (creates the member) or reject; passport photo; import older ones from Firestore |
+| Members | Records, balances, borrowing limit; record savings deposits/withdrawals, share purchases/redemptions, fees, new investments and loans; printable statements |
+| Loans | Loan book with schedules, arrears and repayments (flat rate; payments split pro rata between principal and interest) |
+| Investments | Fixed-rate investments; liquidation quotes (early liquidation charges a % of accrued interest only) and rollover |
+| Books | Every transaction as a numbered voucher; other income / expenses; manual journals; reversals; CSV export |
+| Reports | Trial balance, income statement, balance sheet (printable) |
+| Staff, Audit log, Settings | Admin only: staff and roles, a log of every sign-in and change, rates/fees/limits and the 2FA requirement |
+
+Roles: **viewer** (read only), **officer** (also records transactions and reviews applications),
+**admin** (everything, including reversals, manual journals, staff, accounts and settings).
+
+How the books work: double-entry. Every operation posts a balanced voucher to the chart of accounts
+(`src/lib/server/books/`); balances are always computed from the vouchers, never stored. Mistakes are
+corrected by reversal, so nothing is deleted. Money is stored in kobo.
+
+Data lives in a Cloudflare D1 database (`finglobe-backoffice`). Its tables are created and upgraded
+automatically on first use (`src/lib/server/db/migrations.ts`), so deploys need no migration step.
+Firestore remains the intake store for website applications.
 
 ## SEO
 
@@ -80,6 +117,8 @@ Create a Firebase project with Firestore enabled. Then generate a service accoun
 | `FIREBASE_CLIENT_EMAIL`   | `client_email`                                            | yes      |
 | `FIREBASE_PRIVATE_KEY`    | `private_key` (keep the `\n` escapes)                     | yes      |
 | `FIREBASE_STORAGE_BUCKET` | Storage bucket name, e.g. `my-project.firebasestorage.app` | no       |
+| `AUTH_SECRET`             | Back office: random secret, `openssl rand -base64 32`     | yes      |
+| `ADMIN_EMAILS`            | Back office: first admin(s), e.g. `you@finglobecoop.com`  | yes      |
 
 Variables are declared in `src/env.ts` and read with `$app/env/private`. If any required one is missing
 the site still runs, but submitting an application shows a "not available right now" message.
@@ -126,6 +165,21 @@ npx wrangler secret put FIREBASE_PRIVATE_KEY
 ```bash
 npx wrangler secret put FIREBASE_STORAGE_BUCKET
 ```
+
+```bash
+npx wrangler secret put AUTH_SECRET
+```
+
+```bash
+npx wrangler secret put ADMIN_EMAILS
+```
+
+(Or add them in the dashboard under **Workers & Pages → finglobe-coop → Settings → Variables and Secrets**,
+type *Secret*.)
+
+The D1 database `finglobe-backoffice` is created by Wrangler on the first deploy. If the build log shows a
+D1 permission error instead, create it once under **Storage & databases → D1 → Create** with that name,
+then deploy again.
 
 Then build and deploy:
 

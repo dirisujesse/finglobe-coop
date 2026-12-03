@@ -7,3 +7,9 @@ FIREBASE_CLIENT_EMAIL="firebase-adminsdk-xxxxx@your-project-id.iam.gserviceaccou
 FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----\n"
 # Optional. Passport photos are stored here when set (e.g. your-project-id.firebasestorage.app).
 FIREBASE_STORAGE_BUCKET=""
+
+# Back office
+# Random secret for sign-in codes and 2FA secrets: `openssl rand -base64 32`
+AUTH_SECRET=""
+# First administrator(s); must be @finglobecoop.com addresses
+ADMIN_EMAILS="you@finglobecoop.com"

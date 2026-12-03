@@ -10,7 +10,7 @@ export const SITE = {
 	legalName: 'FinGlobe Multi-Purpose Cooperative Society Ltd',
 	registrationNumber: '0094036',
 	foundingYear: '2013',
-	email: 'finglobecooperative2013@gmail.com',
+	email: 'info@finglobecoop.com',
 	phones: ['+2348149831092', '+2348071213866'],
 	whatsapp: '+2347030579640',
 	address: {

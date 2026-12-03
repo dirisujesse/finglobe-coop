@@ -106,7 +106,7 @@ function newReference(now = new Date()) {
 
 const amount = (v: string) => (v ? Number(v) : null);
 
-function toDocument(ref: string, f: RegistrationForm, photo: Record<string, unknown> | null) {
+export function toDocument(ref: string, f: RegistrationForm, photo: Record<string, unknown> | null) {
 	const now = new Date();
 	return {
 		ref,
@@ -172,17 +172,26 @@ function toDocument(ref: string, f: RegistrationForm, photo: Record<string, unkn
  * Stores a validated application and returns its reference number.
  * The reference doubles as the Firestore document ID, so it is unique by construction.
  */
-export async function saveRegistration(f: RegistrationForm, photo: File | null): Promise<string> {
+export interface SavedRegistration {
+	ref: string;
+	/** The stored document (same shape in Firestore and in the back office). */
+	document: ReturnType<typeof toDocument>;
+	photoPath: string | null;
+}
+
+export async function saveRegistration(f: RegistrationForm, photo: File | null): Promise<SavedRegistration> {
 	for (let attempt = 0; attempt < 3; attempt++) {
 		const ref = newReference();
 
 		let photoInfo: Record<string, unknown> | null = null;
+		let photoPath: string | null = null;
 		if (photo) {
 			if (isStorageConfigured()) {
 				const path = `${COLLECTION}/${ref}/passport.${PHOTO_TYPES[photo.type]}`;
 				try {
 					const uri = await uploadFile(path, await photo.arrayBuffer(), photo.type);
 					photoInfo = { uri, path, contentType: photo.type, size: photo.size };
+					photoPath = path;
 				} catch (err) {
 					// A photo problem must not lose the application; staff can collect the photo later.
 					console.error(`[registrations] ${ref}: passport photo upload failed`, err);
@@ -195,9 +204,10 @@ export async function saveRegistration(f: RegistrationForm, photo: File | null):
 			}
 		}
 
+		const document = toDocument(ref, f, photoInfo);
 		try {
-			await createDocument(COLLECTION, ref, toDocument(ref, f, photoInfo));
-			return ref;
+			await createDocument(COLLECTION, ref, document);
+			return { ref, document, photoPath };
 		} catch (err) {
 			// Practically never happens (31^6 codes per year), but retry with a fresh reference.
 			if (err instanceof DocumentExistsError) continue;
