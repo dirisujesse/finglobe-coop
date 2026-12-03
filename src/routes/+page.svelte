@@ -848,8 +848,14 @@
 		flex-direction: column;
 		gap: 18px;
 		align-self: start;
-		position: sticky;
-		top: 100px;
+	}
+	/* Pin the intro beside the cards only when they sit side by side (two columns);
+	   in the single-column phone layout it would slide over the cards. */
+	@media (min-width: 760px) {
+		.why-intro {
+			position: sticky;
+			top: 100px;
+		}
 	}
 	.why-intro p,
 	.section-head p {

@@ -1072,7 +1072,7 @@
 		line-height: 1.5;
 		color: var(--muted);
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 900px) {
 		aside {
 			position: static;
 			max-width: none;
