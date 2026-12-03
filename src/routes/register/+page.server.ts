@@ -80,7 +80,7 @@ export const actions: Actions = {
 			console.error('[register] failed to save application:', err instanceof Error ? err.message : err);
 			const message =
 				err instanceof FirebaseConfigError
-					? 'Online applications are not available right now. Please contact us on WhatsApp 0703 057 9640.'
+					? 'Online applications are not available right now. Please contact us on WhatsApp 0814 983 1092.'
 					: 'Something went wrong while sending your application. Please try again in a moment.';
 			return fail(500, { message });
 		}

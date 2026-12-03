@@ -12,8 +12,8 @@ export const SITE = {
 	registrationNumber: '0094036',
 	foundingYear: '2013',
 	email: 'info@finglobecoop.com',
-	phones: ['+2348149831092', '+2348071213866'],
-	whatsapp: '+2347030579640',
+	phones: ['+2348149831092', '+2348071213866', '+2349116710717'],
+	whatsapp: '+2348149831092',
 	address: {
 		streetAddress: 'FinGlobe Hall, Suite 19, Mammy Lane, NASST, Isiohor',
 		addressLocality: 'Benin City',
