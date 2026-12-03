@@ -4,6 +4,8 @@ import { dashboard, monthlyCashflow, savingsTrend } from '#lib/server/books/repo
 import { getSettings, saveSettings } from '#lib/server/settings.ts';
 import { action } from '#lib/server/backoffice/forms.ts';
 import { can } from '#lib/server/auth/guard.ts';
+import { savingsArrears } from '#lib/server/backoffice/arrears.ts';
+import { requestCounts } from '#lib/server/backoffice/loanRequests.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -11,7 +13,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 	await syncApplications(db);
 	const d = today();
 	const staff = locals.staff!;
-	const [stats, cashflow, savings, settings, recentRes, setup] = await Promise.all([
+	const [arrears, requests, stats, cashflow, savings, settings, recentRes, setup] = await Promise.all([
+		savingsArrears(db, d),
+		requestCounts(db),
 		dashboard(db, d),
 		monthlyCashflow(db, d),
 		savingsTrend(db, d),
@@ -52,6 +56,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		cashflow,
 		savings,
 		recent: recentRes.results,
+		requests,
+		behind: { count: arrears.rows.filter((r) => r.arrears > 0).length, total: arrears.rows.reduce((t, r) => t + r.arrears, 0) },
 		chargeBp: settings.early_liquidation_charge_bp,
 		checklist: setup?.dismissed === '1' || checklist.every((c) => c.done) ? null : checklist,
 		canDismiss: isAdmin

@@ -85,7 +85,9 @@ const ITEM_LABELS: Record<string, string> = {
 	'1100': 'Loan principal',
 	'4000': 'Loan interest',
 	'4100': 'Registration fee',
-	'5000': 'Interest on investment'
+	'5000': 'Interest on investment',
+	'3300': 'Dividend',
+	'2200': 'Less withholding tax'
 };
 
 export function receiptMail(r: Receipt) {

@@ -42,7 +42,8 @@ export type EntryType =
 	| 'expense'
 	| 'journal'
 	| 'reversal'
-	| 'opening_balance';
+	| 'opening_balance'
+	| 'dividend';
 
 export { ENTRY_LABELS } from '#lib/backoffice.ts';
 

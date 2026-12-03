@@ -15,6 +15,8 @@ import {
 } from '#lib/server/books/ops.ts';
 import { getSettings } from '#lib/server/settings.ts';
 import { recorded } from '#lib/server/backoffice/receipts.ts';
+import { createRequest } from '#lib/server/backoffice/loanRequests.ts';
+import { savingsArrears } from '#lib/server/backoffice/arrears.ts';
 import { can } from '#lib/server/auth/guard.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -24,13 +26,15 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const member = await getMember(db, id);
 	if (!member) error(404, 'Member not found');
 	const d = today();
-	const [position, capacity, settings, cash, income, loans] = await Promise.all([
+	const [position, capacity, settings, cash, income, loans, arrears, openRequest] = await Promise.all([
 		memberPosition(db, id),
 		loanCapacity(db, id),
 		getSettings(db),
 		cashAccounts(db),
 		incomeAccounts(db),
-		loanBook(db, d, 'ln.member_id = ?', [id])
+		loanBook(db, d, 'ln.member_id = ?', [id]),
+		savingsArrears(db, d, id),
+		db.prepare("SELECT id, amount, status FROM loan_requests WHERE member_id = ? AND status IN ('pending', 'approved')").bind(id).first<{ id: number; amount: number; status: string }>()
 	]);
 	const { results: investments } = await db
 		.prepare('SELECT * FROM investments WHERE member_id = ? ORDER BY start_date DESC, id DESC')
@@ -48,7 +52,15 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		member,
 		position,
 		capacity,
-		settings: { investmentRateBp: settings.investment_rate_bp, loanRateBp: settings.loan_rate_bp, registrationFee: settings.registration_fee, loanLimitPercent: settings.loan_limit_percent },
+		settings: {
+			investmentRateBp: settings.investment_rate_bp,
+			loanRateBp: settings.loan_rate_bp,
+			registrationFee: settings.registration_fee,
+			loanLimitPercent: settings.loan_limit_percent,
+			requireLoanApproval: settings.require_loan_approval
+		},
+		arrears: arrears.rows[0] ?? null,
+		openRequest,
 		cash,
 		income,
 		investments,
@@ -96,6 +108,7 @@ export const actions: Actions = {
 			), target),
 	loan: (e) =>
 		action(e, 'officer', 'loan.disburse', async ({ db, form, staff, params }) => {
+			if ((await getSettings(db)).require_loan_approval) throw new InputError('Loans need approval first: record a loan request instead.');
 			const tenure = form.int('tenure', 'Tenure');
 			return recorded(
 				db,
@@ -108,6 +121,23 @@ export const actions: Actions = {
 				})
 			);
 		}, target),
+	loan_request: (e) =>
+		action(
+			e,
+			'officer',
+			'loan.request',
+			async ({ db, form, staff, params }) => ({
+				requestId: await createRequest(db, {
+					memberId: Number(params.id),
+					amount: form.money('amount', 'Amount'),
+					tenureMonths: form.int('tenure', 'Tenure'),
+					rateBp: form.percentBp('rate', 'Interest rate'),
+					purpose: form.str('purpose', 200),
+					staffId: staff.staffId
+				})
+			}),
+			(r, ctx) => `member ${ctx.params.id} · request ${r.requestId}`
+		),
 	status: (e) =>
 		action(e, 'officer', 'member.status', async ({ db, form, params }) => {
 			const status = form.str('status');

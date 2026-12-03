@@ -259,7 +259,7 @@ export async function loanCapacity(db: DB, memberId: number) {
 
 export async function disburseLoan(
 	db: DB,
-	o: Money & { tenureMonths: number; rateBp?: number; purpose?: string }
+	o: Money & { tenureMonths: number; rateBp?: number; purpose?: string; requestId?: number }
 ) {
 	positive(o.amount);
 	await activeMember(db, o.memberId);
@@ -287,7 +287,15 @@ export async function disburseLoan(
 	const insert = db
 		.prepare('INSERT INTO loans (uid, member_id, principal, rate_bp, tenure_months, total_interest, disbursed_on, purpose) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
 		.bind(loanUid, o.memberId, o.amount, rateBp, o.tenureMonths, interest, o.date, (o.purpose ?? '').slice(0, 200));
-	return commit(db, uid, [insert, ...statements]);
+	// When paying out an approved request, mark it disbursed in the same atomic batch.
+	const link = o.requestId
+		? [
+				db
+					.prepare("UPDATE loan_requests SET status = 'disbursed', loan_id = (SELECT id FROM loans WHERE uid = ?) WHERE id = ? AND status = 'approved'")
+					.bind(loanUid, o.requestId)
+			]
+		: [];
+	return commit(db, uid, [insert, ...statements, ...link]);
 }
 
 /**

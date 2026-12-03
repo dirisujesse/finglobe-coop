@@ -223,5 +223,48 @@ CREATE TABLE imports (
 	created_by INTEGER NOT NULL REFERENCES staff (id),
 	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+`,
+	/* 3: cooperative workflows */ `
+-- Loan requests go through an approval queue before money is paid out.
+CREATE TABLE loan_requests (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	member_id INTEGER NOT NULL REFERENCES members (id),
+	amount INTEGER NOT NULL CHECK (amount > 0),
+	tenure_months INTEGER NOT NULL CHECK (tenure_months > 0),
+	rate_bp INTEGER NOT NULL,
+	purpose TEXT NOT NULL DEFAULT '',
+	status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'disbursed', 'cancelled')),
+	requested_by INTEGER NOT NULL REFERENCES staff (id),
+	requested_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+	decided_by INTEGER REFERENCES staff (id),
+	decided_at TEXT,
+	decision_note TEXT NOT NULL DEFAULT '',
+	loan_id INTEGER REFERENCES loans (id)
+);
+CREATE INDEX loan_requests_status ON loan_requests (status, requested_at);
+CREATE INDEX loan_requests_member ON loan_requests (member_id);
+
+-- Dividends (profit share) declared at the AGM, and tax withheld from them.
+INSERT INTO accounts (code, name, type, is_cash, system) VALUES
+	('2200', 'Withholding tax payable', 'liability', 0, 1),
+	('3300', 'Dividends declared', 'equity', 0, 1);
+CREATE TABLE dividend_runs (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	label TEXT NOT NULL UNIQUE,            -- e.g. "2026 financial year"
+	as_of TEXT NOT NULL,                   -- shareholdings are taken at this date
+	paid_on TEXT NOT NULL,
+	basis TEXT NOT NULL CHECK (basis IN ('rate', 'pool')),
+	rate_bp INTEGER,
+	pool INTEGER,
+	wht_bp INTEGER NOT NULL DEFAULT 0,
+	paid_via TEXT NOT NULL,                -- '2000' = credited to savings, or a cash/bank account
+	members INTEGER NOT NULL,
+	gross INTEGER NOT NULL,
+	wht INTEGER NOT NULL,
+	created_by INTEGER NOT NULL REFERENCES staff (id),
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+INSERT INTO settings (key, value) VALUES ('require_loan_approval', '1'), ('savings_tracking_from', '');
 `
 ];

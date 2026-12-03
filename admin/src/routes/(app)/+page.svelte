@@ -89,10 +89,19 @@
 	<div class="cols">
 		<section class="card flush">
 			<div class="card-head"><h2>Needs attention</h2></div>
-			{#if s.counts.pending || s.maturing.length || s.overdue.length}
+			{#if s.counts.pending || data.requests.pending || data.requests.approved || data.behind.count || s.maturing.length || s.overdue.length}
 				<ul class="attention">
 					{#if s.counts.pending}
 						<li><Icon name="inbox" /><a href="/applications">{s.counts.pending} application{s.counts.pending === 1 ? '' : 's'} waiting for review</a></li>
+					{/if}
+					{#if data.requests.pending}
+						<li><Icon name="request" /><a href="/loan-requests">{data.requests.pending} loan request{data.requests.pending === 1 ? '' : 's'} waiting for approval</a></li>
+					{/if}
+					{#if data.requests.approved}
+						<li><Icon name="loan" /><a href="/loan-requests?view=approved">{data.requests.approved} approved loan{data.requests.approved === 1 ? '' : 's'} to pay out</a></li>
+					{/if}
+					{#if data.behind.count}
+						<li class="warn"><Icon name="alert" /><span><a href="/arrears">{data.behind.count} member{data.behind.count === 1 ? ' is' : 's are'} behind on savings</a> <span class="muted small">({naira(data.behind.total)} in total)</span></span></li>
 					{/if}
 					{#each s.maturing as i (i.id)}
 						<li><Icon name="growth" /><span><a href="/investments/{i.id}">{i.first_name} {i.surname}</a>’s {naira(i.principal)} investment {i.maturity_date <= data.today ? 'has matured' : 'matures'} {fmtDate(i.maturity_date)} <span class="muted small">({i.tenure_months} mo @ {percent(i.rate_bp)})</span></span></li>

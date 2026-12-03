@@ -21,6 +21,8 @@ export const actions: Actions = {
 				min_monthly_savings: String(form.moneyOrZero('min_monthly_savings', 'Minimum monthly savings')),
 				min_shareholding: String(form.moneyOrZero('min_shareholding', 'Minimum shareholding')),
 				require_2fa: form.bool('require_2fa') ? '1' : '0',
+				require_loan_approval: form.bool('require_loan_approval') ? '1' : '0',
+				savings_tracking_from: form.str('savings_tracking_from', 10) ? form.date('savings_tracking_from', 'Track savings from') : '',
 				settings_reviewed: '1'
 			};
 			await saveSettings(db, values);

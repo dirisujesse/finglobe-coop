@@ -22,14 +22,19 @@
 			title: 'Members',
 			items: [
 				{ href: '/applications', label: 'Applications', icon: 'inbox', role: 'viewer', badge: () => data.pending },
-				{ href: '/members', label: 'Members', icon: 'users', role: 'viewer' }
+				{ href: '/members', label: 'Members', icon: 'users', role: 'viewer' },
+				{ href: '/statements', label: 'Statements', icon: 'mail', role: 'officer' }
 			]
 		},
 		{
 			title: 'Money',
 			items: [
+				{ href: '/contributions', label: 'Monthly contributions', icon: 'coins', role: 'officer' },
+				{ href: '/arrears', label: 'Savings arrears', icon: 'alert', role: 'viewer' },
+				{ href: '/loan-requests', label: 'Loan requests', icon: 'request', role: 'viewer', badge: () => data.loanRequests },
 				{ href: '/loans', label: 'Loans', icon: 'loan', role: 'viewer' },
 				{ href: '/investments', label: 'Investments', icon: 'growth', role: 'viewer' },
+				{ href: '/dividends', label: 'Dividends', icon: 'gift', role: 'admin' },
 				{ href: '/books', label: 'Books', icon: 'book', role: 'viewer' },
 				{ href: '/reports', label: 'Reports', icon: 'chart', role: 'viewer' },
 				{ href: '/accounts', label: 'Chart of accounts', icon: 'list', role: 'viewer' }

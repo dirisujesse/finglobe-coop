@@ -90,6 +90,22 @@
 		<p class="empty card">No balances or transactions for this member.</p>
 	{/each}
 
+	{#if data.dividends.length}
+		<section class="card flush">
+			<div class="card-head"><h2>Dividends</h2></div>
+			<div class="table-wrap">
+				<table class="data">
+					<thead><tr><th>Date</th><th>Voucher</th><th>Description</th><th class="num">Dividend</th><th class="num">Tax withheld</th><th class="num">Net</th></tr></thead>
+					<tbody>
+						{#each data.dividends as d, i (i)}
+							<tr><td>{fmtDate(d.entry_date)}</td><td class="mono">#{d.entry_id}</td><td>{d.memo}</td><td class="num">{naira(d.gross)}</td><td class="num">{d.wht ? naira(d.wht) : '—'}</td><td class="num">{naira(d.gross - d.wht)}</td></tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
+
 	{#if data.charges.length}
 		<section class="card flush">
 			<div class="card-head"><h2>Fees and interest paid</h2></div>

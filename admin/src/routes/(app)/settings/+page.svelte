@@ -27,6 +27,8 @@
 				<label class="field"><span>Flat interest rate (% p.a.)</span><input name="loan_rate" inputmode="decimal" value={s.loan_rate_bp / 100} required /></label>
 				<label class="field"><span>Loan limit (% of savings + shares)</span><input name="loan_limit" inputmode="decimal" value={s.loan_limit_percent} required /><span class="hint">100% matches the bye-law: loans never exceed contributions.</span></label>
 			</div>
+			<label class="check"><input type="checkbox" name="require_loan_approval" checked={s.require_loan_approval} /> Loans need an administrator’s approval before they are paid out</label>
+			<p class="muted small">Officers record a loan request; an administrator other than the person who recorded it approves or declines it; then the money is paid out.</p>
 		</section>
 		<section class="card">
 			<h2>Membership</h2>
@@ -34,6 +36,10 @@
 				<label class="field"><span>Registration fee (₦)</span><input name="registration_fee" inputmode="decimal" value={nairaPlain(s.registration_fee)} /></label>
 				<label class="field"><span>Minimum monthly savings (₦)</span><input name="min_monthly_savings" inputmode="decimal" value={nairaPlain(s.min_monthly_savings)} /></label>
 				<label class="field"><span>Minimum shareholding (₦)</span><input name="min_shareholding" inputmode="decimal" value={nairaPlain(s.min_shareholding)} /></label>
+				<label class="field"
+					><span>Count savings arrears from</span><input type="date" name="savings_tracking_from" value={s.savings_tracking_from} />
+					<span class="hint">Months before this aren’t counted as missed. Leave empty to start from the first transaction in the books.</span></label
+				>
 			</div>
 		</section>
 		<section class="card">

@@ -18,12 +18,13 @@
 		...(coop ? ([['share_purchase', 'Buy shares'], ['share_redemption', 'Redeem shares']] as [Tab, string][]) : []),
 		['fee', 'Fee'],
 		['investment', 'New investment'],
-		['loan', 'New loan']
+		['loan', data.settings.requireLoanApproval ? 'Request a loan' : 'New loan']
 	]);
 	// The tab lives in the URL so it works even before the page's JavaScript has loaded:
 	// the form shown is always the transaction that gets recorded.
 	const tab = $derived<Tab>(tabs.some(([k]) => k === page.url.searchParams.get('tab')) ? (page.url.searchParams.get('tab') as Tab) : 'savings_deposit');
 	let busy = $state(false);
+	const requesting = $derived(tab === 'loan' && data.settings.requireLoanApproval);
 	const welcome = $derived(page.url.searchParams.has('welcome'));
 </script>
 
@@ -60,6 +61,13 @@
 		{#if coop || p.shares}<div class="stat"><span class="label">Shares</span><span class="value">{naira(p.shares)}</span></div>{/if}
 		<div class="stat"><span class="label">Investments</span><span class="value">{naira(p.investments)}</span></div>
 		<div class="stat"><span class="label">Loans owed (principal)</span><span class="value">{naira(p.loans)}</span></div>
+		{#if data.arrears}
+			<a class="stat" href="/arrears">
+				<span class="label">Savings arrears</span>
+				<span class="value" class:neg={data.arrears.arrears > 0}>{naira(data.arrears.arrears)}</span>
+				<span class="sub">{data.arrears.arrears ? `${data.arrears.monthsBehind} month${data.arrears.monthsBehind === 1 ? '' : 's'} behind` : 'Up to date'}</span>
+			</a>
+		{/if}
 		<div class="stat"><span class="label">Can still borrow</span><span class="value">{naira(data.capacity.available)}</span><span class="sub">{data.settings.loanLimitPercent}% of savings + shares, less loans owed</span></div>
 	</div>
 
@@ -71,9 +79,14 @@
 			</div>
 			{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
 			<Recorded {form} />
+			{#if form && 'requestId' in form}
+				<div class="alert ok" role="status">
+					Loan request <a href="/loan-requests/{form.requestId}">#{form.requestId}</a> recorded. An administrator will review it before the money is paid out.
+				</div>
+			{/if}
 			<form
 				method="POST"
-				action="?/{tab}&tab={tab}"
+				action="?/{requesting ? 'loan_request' : tab}&tab={tab}"
 				class="form"
 				use:enhance={() => {
 					busy = true;
@@ -105,6 +118,17 @@
 							<label class="field"><span>Liquidation preference</span>
 								<select name="preference">{#each ['At maturity', 'Periodically, by agreement', 'Roll over principal & interest'] as o (o)}<option>{o}</option>{/each}</select>
 							</label>
+						{:else if requesting}
+							{#if data.openRequest}
+								<p class="alert info" style="grid-column: 1 / -1">
+									{m.first_name} already has a loan request ({data.openRequest.status}) for {naira(data.openRequest.amount)}:
+									<a href="/loan-requests/{data.openRequest.id}">request #{data.openRequest.id}</a>.
+								</p>
+							{/if}
+							<label class="field"><span>Amount requested (₦) <span class="hint">can borrow up to {naira(data.capacity.available)}</span></span><input name="amount" inputmode="decimal" required placeholder="0.00" /></label>
+							<label class="field"><span>Tenure (months)</span><input name="tenure" type="number" min="1" max="60" value="12" required /></label>
+							<label class="field"><span>Flat rate (% p.a.)</span><input name="rate" inputmode="decimal" value={data.settings.loanRateBp / 100} required /></label>
+							<label class="field"><span>Purpose</span><input name="purpose" maxlength="200" /></label>
 						{:else if tab === 'loan'}
 							{@render common('Principal', `up to ${naira(data.capacity.available)}`)}
 							<label class="field"><span>Tenure (months)</span><input name="tenure" type="number" min="1" max="60" value="12" required /></label>
@@ -112,10 +136,10 @@
 							<label class="field"><span>Purpose</span><input name="purpose" maxlength="200" /></label>
 						{/if}
 					</div>
-					<label class="field"><span>Note <span class="hint">(optional)</span></span><input name="memo" maxlength="300" /></label>
+					{#if !requesting}<label class="field"><span>Note <span class="hint">(optional)</span></span><input name="memo" maxlength="300" /></label>{/if}
 				{/key}
-				<EmailReceipt email={m.email} />
-				<div><button class="btn primary" disabled={busy}>{busy ? 'Saving…' : `Record ${tabs.find(([k]) => k === tab)?.[1].toLowerCase()}`}</button></div>
+				{#if !requesting}<EmailReceipt email={m.email} />{/if}
+				<div><button class="btn primary" disabled={busy}>{busy ? 'Saving…' : requesting ? 'Record loan request' : `Record ${tabs.find(([k]) => k === tab)?.[1].toLowerCase()}`}</button></div>
 			</form>
 		</section>
 	{/if}

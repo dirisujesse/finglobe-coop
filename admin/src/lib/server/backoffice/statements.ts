@@ -29,9 +29,14 @@ export async function buildStatement(db: DB, memberId: number, from: string, to:
 			});
 		return { ...p, opening, rows, closing: running };
 	}).filter((s) => s.opening || s.rows.length);
+	const inPeriod = all.filter((l) => l.entry_date >= from);
 	// Income lines: fees and loan interest the member paid in the period.
-	const charges = all.filter((l) => l.entry_date >= from && !PRODUCTS.some((p) => p.account === l.account) && l.credit - l.debit !== 0);
-	return { sections, charges };
+	const charges = inPeriod.filter((l) => l.account.startsWith('4') && l.credit - l.debit !== 0);
+	// Dividends declared to the member (gross; any tax withheld is shown alongside).
+	const dividends = inPeriod
+		.filter((l) => l.account === '3300' && l.debit - l.credit !== 0)
+		.map((l) => ({ ...l, gross: l.debit - l.credit, wht: inPeriod.filter((w) => w.entry_id === l.entry_id && w.account === '2200').reduce((s, w) => s + w.credit - w.debit, 0) }));
+	return { sections, charges, dividends };
 }
 
 type Member = { first_name: string; other_names: string; surname: string; member_no: string; email: string; category: string };
@@ -91,6 +96,12 @@ ${x.rows
 				`<p style="margin:0 0 14px;font-size:13px;color:#5A6275">${esc(fullName(m))} · ${esc(m.member_no)} · ${esc(m.category)}</p>` +
 				summary +
 				detail +
+				(s.dividends.length
+					? `<h2 style="margin:18px 0 6px;font-size:16px;color:#1B3A8C">Dividends</h2>` +
+						s.dividends
+							.map((d) => p(`${esc(fmtDate(d.entry_date))}: ${esc(naira(d.gross))}${d.wht ? ` less ${esc(naira(d.wht))} withholding tax` : ''} · ${esc(d.memo)}`))
+							.join('')
+					: '') +
 				p(`If anything looks wrong, reply to this email or WhatsApp <b>${esc(SITE.whatsapp)}</b>.`)
 		)
 	};

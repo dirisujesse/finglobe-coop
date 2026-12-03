@@ -9,6 +9,10 @@ export interface Settings {
 	min_monthly_savings: number;
 	min_shareholding: number;
 	require_2fa: boolean;
+	/** Loans are requested, approved by an administrator, then paid out. */
+	require_loan_approval: boolean;
+	/** First month (YYYY-MM-DD) savings arrears are counted from; empty = from the first recorded transaction. */
+	savings_tracking_from: string;
 }
 
 export async function getSettings(db: DB): Promise<Settings> {
@@ -23,7 +27,9 @@ export async function getSettings(db: DB): Promise<Settings> {
 		registration_fee: n('registration_fee', 500000),
 		min_monthly_savings: n('min_monthly_savings', 2000000),
 		min_shareholding: n('min_shareholding', 300000000),
-		require_2fa: m.require_2fa === '1'
+		require_2fa: m.require_2fa === '1',
+		require_loan_approval: m.require_loan_approval !== '0',
+		savings_tracking_from: /^\d{4}-\d{2}-\d{2}$/.test(m.savings_tracking_from ?? '') ? m.savings_tracking_from : ''
 	};
 }
 

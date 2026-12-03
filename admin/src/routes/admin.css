@@ -420,3 +420,7 @@ details.disclosure[open] > summary {
 		padding: 0;
 	}
 }
+/* Badges that hold a phrase rather than a status word keep their own capitalisation. */
+.badge.text {
+	text-transform: none;
+}

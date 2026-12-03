@@ -58,5 +58,6 @@ export const ENTRY_LABELS: Record<string, string> = {
 	expense: 'Expense',
 	journal: 'Journal entry',
 	reversal: 'Reversal',
-	opening_balance: 'Opening balance'
+	opening_balance: 'Opening balance',
+	dividend: 'Dividend'
 };
