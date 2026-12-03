@@ -50,11 +50,11 @@ export async function sendMail(mail: Mail) {
 // ---------------------------------------------------------------------------
 // Templates
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
 	s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 /** Minimal, email-client-safe HTML wrapper in the site's colours. */
-function layout(title: string, body: string) {
+export function layout(title: string, body: string) {
 	return `<!doctype html><html><body style="margin:0;background:#F7F7F4;font-family:Arial,Helvetica,sans-serif;color:#0E1B3D">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F7F4;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #E3E5EA;border-radius:8px">
@@ -67,9 +67,9 @@ ${body}
 </table></td></tr></table></body></html>`;
 }
 
-const p = (html: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6">${html}</p>`;
+export const p = (html: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6">${html}</p>`;
 
-function rowsTable(rows: [string, string][]) {
+export function rowsTable(rows: [string, string][]) {
 	return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 18px;font-size:14px">${rows
 		.map(
 			([k, v]) =>

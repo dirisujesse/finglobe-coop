@@ -10,6 +10,10 @@ export function fmtDate(d: string | null | undefined) {
 	return `${day} ${MONTHS[m - 1]} ${y}`;
 }
 
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** '2026-12-03' or '2026-12' → 'December 2026'. */
+export const monthName = (date: string) => `${LONG_MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+
 /** ISO timestamp → '3 Dec 2026, 14:05' in Nigerian time. */
 export function fmtDateTime(iso: string | null | undefined) {
 	if (!iso) return '—';

@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { ENTRY_LABELS, fmtDate, fullName, naira } from '#lib/backoffice.ts';
 	import { SITE } from '@finglobe/shared/site.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	const m = $derived(data.member);
+	let sending = $state(false);
 </script>
 
 <svelte:head><title>Statement · {fullName(m)} | FinGlobe back office</title></svelte:head>
@@ -19,9 +21,34 @@
 			<label class="field"><span>From</span><input type="date" name="from" value={data.from} /></label>
 			<label class="field"><span>To</span><input type="date" name="to" value={data.to} /></label>
 			<button class="btn">Update</button>
-			<button type="button" class="btn primary" onclick={() => print()}>Print / save PDF</button>
+			<button type="button" class="btn" onclick={() => print()}>Print / save PDF</button>
 		</form>
 	</div>
+	{#if data.canEmail}
+		<form
+			method="POST"
+			action="?/email&from={data.from}&to={data.to}"
+			class="send no-print"
+			use:enhance={() => {
+				sending = true;
+				return async ({ update }) => {
+					await update({ reset: false });
+					sending = false;
+				};
+			}}
+		>
+			<input type="hidden" name="from" value={data.from} />
+			<input type="hidden" name="to" value={data.to} />
+			{#if m.email}
+				<button class="btn primary" disabled={sending}>{sending ? 'Sending…' : 'Email this statement'}</button>
+				<span class="muted small">to {m.email}</span>
+			{:else}
+				<span class="muted small">Add an email address to <a href="/members/{m.id}/edit">{m.first_name}’s profile</a> to email statements.</span>
+			{/if}
+		</form>
+	{/if}
+	{#if form?.message}<div class="alert no-print" role="alert">{form.message}</div>{/if}
+	{#if form && 'emailedTo' in form}<div class="alert ok no-print" role="status">Statement for {fmtDate(form.from)} – {fmtDate(form.to)} emailed to {form.emailedTo}.</div>{/if}
 
 	<section class="card">
 		<div class="card-head">
@@ -80,3 +107,12 @@
 	{/if}
 	<p class="muted small">Printed {fmtDate(data.printedAt)}. Balances are as recorded in FinGlobe’s books; please report any discrepancy to {SITE.email}.</p>
 </div>
+
+<style>
+	.send {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+</style>

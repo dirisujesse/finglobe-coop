@@ -6,14 +6,15 @@ import { action } from '#lib/server/backoffice/forms.ts';
 import { cashAccounts } from '#lib/server/backoffice/members.ts';
 import { getSettings } from '#lib/server/settings.ts';
 import { can } from '#lib/server/auth/guard.ts';
+import { recorded } from '#lib/server/backoffice/receipts.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const db = await getDb();
 	const inv = await db
-		.prepare('SELECT i.*, m.member_no, m.first_name, m.surname FROM investments i JOIN members m ON m.id = i.member_id WHERE i.id = ?')
+		.prepare('SELECT i.*, m.member_no, m.first_name, m.surname, m.email FROM investments i JOIN members m ON m.id = i.member_id WHERE i.id = ?')
 		.bind(Number(params.id))
-		.first<{ id: number; member_id: number; member_no: string; first_name: string; surname: string; principal: number; rate_bp: number; tenure_months: number; start_date: string; maturity_date: string; status: string; closed_on: string | null; interest_paid: number; rolled_into: number | null; liquidation_preference: string }>();
+		.first<{ id: number; member_id: number; member_no: string; first_name: string; surname: string; email: string; principal: number; rate_bp: number; tenure_months: number; start_date: string; maturity_date: string; status: string; closed_on: string | null; interest_paid: number; rolled_into: number | null; liquidation_preference: string }>();
 	if (!inv) error(404, 'Investment not found');
 	const d = today();
 	const quoteDate = isDate(url.searchParams.get('on')) ? url.searchParams.get('on')! : d;
@@ -37,8 +38,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 
 export const actions: Actions = {
 	liquidate: (event) =>
-		action(event, 'officer', 'investment.liquidate', async ({ db, form, staff, params }) => ({
-			entryId: await liquidateInvestment(db, {
+		action(event, 'officer', 'investment.liquidate', async ({ db, form, staff, params }) =>
+			recorded(db, form, await liquidateInvestment(db, {
 				investmentId: Number(params.id),
 				via: form.required('via', 'Paid from'),
 				date: form.date('date'),
@@ -46,7 +47,7 @@ export const actions: Actions = {
 				memo: form.str('memo', 300),
 				staffId: staff.staffId
 			})
-		}), (r, ctx) => `investment ${ctx.params.id} · voucher ${r.entryId}`),
+		), (r, ctx) => `investment ${ctx.params.id} · voucher ${r.entryId}`),
 	rollover: (event) =>
 		action(event, 'officer', 'investment.rollover', async ({ db, form, staff, params }) => ({
 			entryId: await rolloverInvestment(db, {

@@ -5,6 +5,7 @@ import { repayLoan } from '#lib/server/books/ops.ts';
 import { action } from '#lib/server/backoffice/forms.ts';
 import { cashAccounts } from '#lib/server/backoffice/members.ts';
 import { can } from '#lib/server/auth/guard.ts';
+import { recorded } from '#lib/server/backoffice/receipts.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -28,13 +29,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		paid -= s.amount;
 		return { ...s, covered, state: covered >= s.amount ? 'paid' : s.due <= d ? 'overdue' : covered > 0 ? 'part' : 'upcoming' };
 	});
-	return { loan, plan, payments, cash: await cashAccounts(db), today: d, canRecord: can(locals.staff, 'officer') };
+	const member = await db.prepare('SELECT email FROM members WHERE id = ?').bind(loan.member_id).first<{ email: string }>();
+	return { loan, plan, payments, memberEmail: member?.email ?? '', cash: await cashAccounts(db), today: d, canRecord: can(locals.staff, 'officer') };
 };
 
 export const actions: Actions = {
 	repay: (event) =>
-		action(event, 'officer', 'loan.repayment', async ({ db, form, staff, params }) => ({
-			entryId: await repayLoan(db, {
+		action(event, 'officer', 'loan.repayment', async ({ db, form, staff, params }) =>
+			recorded(db, form, await repayLoan(db, {
 				loanId: Number(params.id),
 				amount: form.money('amount', 'Amount'),
 				via: form.required('via', 'Received into'),
@@ -43,5 +45,5 @@ export const actions: Actions = {
 				memo: form.str('memo', 300),
 				staffId: staff.staffId
 			})
-		}), (r, ctx) => `loan ${ctx.params.id} · voucher ${r.entryId}`)
+		), (r, ctx) => `loan ${ctx.params.id} · voucher ${r.entryId}`)
 };

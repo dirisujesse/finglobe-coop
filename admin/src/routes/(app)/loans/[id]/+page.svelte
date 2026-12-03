@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Recorded from '#lib/components/Recorded.svelte';
+	import EmailReceipt from '#lib/components/EmailReceipt.svelte';
 	import { enhance } from '$app/forms';
 	import { ENTRY_LABELS, badge, fmtDate, naira, nairaPlain, percent } from '#lib/backoffice.ts';
 	import type { PageProps } from './$types';
@@ -30,7 +32,7 @@
 		<section class="card">
 			<h2>Record a repayment</h2>
 			{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
-			{#if form && 'entryId' in form}<div class="alert ok">Recorded as voucher <a href="/books/{form.entryId}">#{form.entryId}</a>.</div>{/if}
+			<Recorded {form} />
 			<form method="POST" action="?/repay" class="form" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
 				<div class="form-grid">
 					<label class="field"><span>Amount (₦) <span class="hint">instalment {naira(l.instalment)}</span></span><input name="amount" inputmode="decimal" required placeholder={nairaPlain(Math.min(l.instalment, l.outstanding))} /></label>
@@ -38,6 +40,7 @@
 					<label class="field"><span>Date</span><input type="date" name="date" value={data.today} max={data.today} /></label>
 					<label class="field"><span>Reference</span><input name="reference" maxlength="120" /></label>
 				</div>
+				<EmailReceipt email={data.memberEmail} />
 				<p class="muted small">Each payment is split between principal and interest in proportion to what remains of each. Paying the full outstanding amount closes the loan.</p>
 				<div><button class="btn primary" disabled={busy}>Record repayment</button></div>
 			</form>

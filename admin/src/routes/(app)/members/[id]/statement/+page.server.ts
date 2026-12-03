@@ -1,42 +1,43 @@
 import { error } from '@sveltejs/kit';
 import { getDb, today } from '#lib/server/db/index.ts';
 import { getMember } from '#lib/server/backoffice/members.ts';
-import { memberStatement } from '#lib/server/books/reports.ts';
+import { buildStatement, emailStatement } from '#lib/server/backoffice/statements.ts';
+import { action, InputError } from '#lib/server/backoffice/forms.ts';
 import { isDate } from '#lib/server/books/dates.ts';
-import { ACC } from '#lib/server/books/ledger.ts';
-import type { PageServerLoad } from './$types';
+import { can } from '#lib/server/auth/guard.ts';
+import type { Actions, PageServerLoad } from './$types';
 
-/** Products shown on a statement, with the side that increases the member's balance. */
-const PRODUCTS = [
-	{ account: ACC.SAVINGS, title: 'Savings', increase: 'credit' },
-	{ account: ACC.SHARES, title: 'Shares', increase: 'credit' },
-	{ account: ACC.INVESTMENTS, title: 'Investments', increase: 'credit' },
-	{ account: ACC.LOANS, title: 'Loans (principal owed)', increase: 'debit' }
-] as const;
+const period = (url: URL) => {
+	const to = isDate(url.searchParams.get('to')) ? url.searchParams.get('to')! : today();
+	const from = isDate(url.searchParams.get('from')) ? url.searchParams.get('from')! : `${to.slice(0, 4)}-01-01`;
+	return { from, to };
+};
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const db = await getDb();
 	const member = await getMember(db, Number(params.id));
 	if (!member) error(404, 'Member not found');
-	const to = isDate(url.searchParams.get('to')) ? url.searchParams.get('to')! : today();
-	const from = isDate(url.searchParams.get('from')) ? url.searchParams.get('from')! : `${to.slice(0, 4)}-01-01`;
+	const { from, to } = period(url);
+	return { member, from, to, ...(await buildStatement(db, member.id, from, to)), printedAt: today(), canEmail: can(locals.staff, 'officer') };
+};
 
-	const all = await memberStatement(db, member.id, '0000-01-01', to);
-	const sections = PRODUCTS.map((p) => {
-		const sign = (l: { debit: number; credit: number }) => (p.increase === 'credit' ? l.credit - l.debit : l.debit - l.credit);
-		const lines = all.filter((l) => l.account === p.account);
-		const opening = lines.filter((l) => l.entry_date < from).reduce((s, l) => s + sign(l), 0);
-		let running = opening;
-		const rows = lines
-			.filter((l) => l.entry_date >= from)
-			.map((l) => {
-				running += sign(l);
-				return { ...l, change: sign(l), balance: running };
-			});
-		return { ...p, opening, rows, closing: running };
-	}).filter((s) => s.opening || s.rows.length);
-
-	// Income lines: fees and loan interest the member paid in the period.
-	const charges = all.filter((l) => l.entry_date >= from && !PRODUCTS.some((p) => p.account === l.account) && l.credit - l.debit !== 0);
-	return { member, from, to, sections, charges, printedAt: today() };
+export const actions: Actions = {
+	email: (event) =>
+		action(
+			event,
+			'officer',
+			'statement.email',
+			async ({ db, params, form }) => {
+				const from = form.str('from', 10);
+				const to = form.str('to', 10);
+				if (!isDate(from) || !isDate(to) || from > to) throw new InputError('Choose a valid period.');
+				try {
+					return { emailedTo: await emailStatement(db, Number(params.id), from, to), from, to };
+				} catch (err) {
+					console.error('[statement] email failed', err);
+					throw new InputError(err instanceof Error && err.message === 'No email address on file' ? 'This member has no email address on file. Add one on their profile first.' : 'The statement could not be emailed. Please try again.');
+				}
+			},
+			(r, ctx) => `member ${ctx.params.id} · ${r.from} to ${r.to}`
+		)
 };

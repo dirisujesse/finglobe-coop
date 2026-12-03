@@ -17,7 +17,10 @@
 			<h1>{ENTRY_LABELS[e.type] ?? e.type} · {naira(totals.dr)}</h1>
 			<p class="muted">{fmtDate(e.entry_date)} · recorded by {e.created_by_email} on {fmtDateTime(e.created_at)}</p>
 		</div>
-		<button class="btn no-print" onclick={() => print()}>Print voucher</button>
+		<div class="head-actions no-print">
+			{#if data.receiptTitle}<a class="btn primary" href="/books/{e.id}/receipt">{data.receiptTitle}</a>{/if}
+			<button class="btn" onclick={() => print()}>Print voucher</button>
+		</div>
 	</div>
 
 	{#if e.reversed_by}<div class="alert info">This voucher was reversed by <a href="/books/{e.reversed_by}">#{e.reversed_by}</a>; it no longer affects any balance.</div>{/if}
@@ -68,3 +71,11 @@
 		</section>
 	{/if}
 </div>
+
+<style>
+	.head-actions {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+</style>

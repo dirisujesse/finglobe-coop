@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Recorded from '#lib/components/Recorded.svelte';
+	import EmailReceipt from '#lib/components/EmailReceipt.svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { ENTRY_LABELS, badge, fmtDate, fullName, label, naira, percent } from '#lib/backoffice.ts';
@@ -22,7 +24,6 @@
 	// the form shown is always the transaction that gets recorded.
 	const tab = $derived<Tab>(tabs.some(([k]) => k === page.url.searchParams.get('tab')) ? (page.url.searchParams.get('tab') as Tab) : 'savings_deposit');
 	let busy = $state(false);
-	const lastVoucher = $derived(form && 'entryId' in form ? form.entryId : null);
 	const welcome = $derived(page.url.searchParams.has('welcome'));
 </script>
 
@@ -69,7 +70,7 @@
 				{#each tabs as [key, text] (key)}<a href="?tab={key}" class:on={tab === key} data-sveltekit-reset="false" data-sveltekit-replacestate>{text}</a>{/each}
 			</div>
 			{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
-			{#if lastVoucher}<div class="alert ok">Recorded as voucher <a href="/books/{lastVoucher}">#{lastVoucher}</a>.</div>{/if}
+			<Recorded {form} />
 			<form
 				method="POST"
 				action="?/{tab}&tab={tab}"
@@ -113,6 +114,7 @@
 					</div>
 					<label class="field"><span>Note <span class="hint">(optional)</span></span><input name="memo" maxlength="300" /></label>
 				{/key}
+				<EmailReceipt email={m.email} />
 				<div><button class="btn primary" disabled={busy}>{busy ? 'Saving…' : `Record ${tabs.find(([k]) => k === tab)?.[1].toLowerCase()}`}</button></div>
 			</form>
 		</section>

@@ -14,6 +14,7 @@ import {
 	sharePurchase
 } from '#lib/server/books/ops.ts';
 import { getSettings } from '#lib/server/settings.ts';
+import { recorded } from '#lib/server/backoffice/receipts.ts';
 import { can } from '#lib/server/auth/guard.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -71,20 +72,21 @@ function money(form: Form, memberId: number, staffId: number) {
 	};
 }
 
-const voucher = (entryId: number) => ({ entryId });
 const target = (r: { entryId: number }, ctx: { params: Record<string, string> }) => `member ${ctx.params.id} · voucher ${r.entryId}`;
 
 export const actions: Actions = {
-	savings_deposit: (e) => action(e, 'officer', 'savings.deposit', async ({ db, form, staff, params }) => voucher(await savingsDeposit(db, money(form, Number(params.id), staff.staffId))), target),
-	savings_withdrawal: (e) => action(e, 'officer', 'savings.withdrawal', async ({ db, form, staff, params }) => voucher(await savingsWithdrawal(db, money(form, Number(params.id), staff.staffId))), target),
-	share_purchase: (e) => action(e, 'officer', 'shares.purchase', async ({ db, form, staff, params }) => voucher(await sharePurchase(db, money(form, Number(params.id), staff.staffId))), target),
-	share_redemption: (e) => action(e, 'officer', 'shares.redemption', async ({ db, form, staff, params }) => voucher(await shareRedemption(db, money(form, Number(params.id), staff.staffId))), target),
+	savings_deposit: (e) => action(e, 'officer', 'savings.deposit', async ({ db, form, staff, params }) => recorded(db, form, await savingsDeposit(db, money(form, Number(params.id), staff.staffId))), target),
+	savings_withdrawal: (e) => action(e, 'officer', 'savings.withdrawal', async ({ db, form, staff, params }) => recorded(db, form, await savingsWithdrawal(db, money(form, Number(params.id), staff.staffId))), target),
+	share_purchase: (e) => action(e, 'officer', 'shares.purchase', async ({ db, form, staff, params }) => recorded(db, form, await sharePurchase(db, money(form, Number(params.id), staff.staffId))), target),
+	share_redemption: (e) => action(e, 'officer', 'shares.redemption', async ({ db, form, staff, params }) => recorded(db, form, await shareRedemption(db, money(form, Number(params.id), staff.staffId))), target),
 	fee: (e) =>
 		action(e, 'officer', 'fee.received', async ({ db, form, staff, params }) =>
-			voucher(await feeReceived(db, { ...money(form, Number(params.id), staff.staffId), incomeAccount: form.required('income_account', 'Income account') })), target),
+			recorded(db, form, await feeReceived(db, { ...money(form, Number(params.id), staff.staffId), incomeAccount: form.required('income_account', 'Income account') })), target),
 	investment: (e) =>
 		action(e, 'officer', 'investment.open', async ({ db, form, staff, params }) =>
-			voucher(
+			recorded(
+				db,
+				form,
 				await openInvestment(db, {
 					...money(form, Number(params.id), staff.staffId),
 					tenureMonths: form.int('tenure', 'Tenure'),
@@ -95,7 +97,9 @@ export const actions: Actions = {
 	loan: (e) =>
 		action(e, 'officer', 'loan.disburse', async ({ db, form, staff, params }) => {
 			const tenure = form.int('tenure', 'Tenure');
-			return voucher(
+			return recorded(
+				db,
+				form,
 				await disburseLoan(db, {
 					...money(form, Number(params.id), staff.staffId),
 					tenureMonths: tenure,

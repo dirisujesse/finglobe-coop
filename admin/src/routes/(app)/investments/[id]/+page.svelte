@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Recorded from '#lib/components/Recorded.svelte';
+	import EmailReceipt from '#lib/components/EmailReceipt.svelte';
 	import { enhance } from '$app/forms';
 	import { ENTRY_LABELS, badge, fmtDate, label, naira, percent } from '#lib/backoffice.ts';
 	import type { PageProps } from './$types';
@@ -35,7 +37,11 @@
 	</div>
 
 	{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
-	{#if form && 'entryId' in form}<div class="alert ok">Recorded as voucher <a href="/books/{form.entryId}">#{form.entryId}</a>.</div>{/if}
+	{#if form && 'entryId' in form && form.action === 'investment.rollover'}
+		<div class="alert ok">Rolled over as voucher <a href="/books/{form.entryId}">#{form.entryId}</a>.</div>
+	{:else}
+		<Recorded {form} />
+	{/if}
 
 	{#if data.canRecord && i.status === 'active'}
 		<div class="cols">
@@ -61,6 +67,7 @@
 						<label class="field"><span>Paid from</span><select name="via">{#each data.cash as c (c.code)}<option value={c.code} selected={c.code === '1010'}>{c.name}</option>{/each}</select></label>
 						<label class="field"><span>Reference</span><input name="reference" maxlength="120" /></label>
 					</div>
+					<EmailReceipt email={i.email} />
 					<div><button class="btn primary" disabled={busy}>Liquidate on {fmtDate(data.quoteDate)} · pay {naira(i.principal + q.interest)}</button></div>
 				</form>
 			</section>
