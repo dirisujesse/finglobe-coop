@@ -30,7 +30,8 @@
 				legalName: SITE.legalName,
 				alternateName: ['FinGlobe', 'FinGlobe MPCSL', 'FinGlobe Multi-Purpose Cooperative Society'],
 				description:
-					'A multipurpose cooperative society of academics and professionals in Benin City, Edo State. Members invest in short-term gilt-edged securities at a fixed 10% per annum, save monthly, hold shares and share in annual profits.',
+					'A multipurpose cooperative society of academics and professionals in Benin City, Edo State, committed to prudent investment management and financial security. Funds are invested in short-term gilt-edged securities at a fixed 10% per annum, withdrawable within 24 working hours, and pooled for real estate and mortgage investment opportunities.',
+				slogan: SITE.slogan,
 				url: `${SITE.url}/`,
 				logo: absoluteUrl('/icon-512.png'),
 				image: absoluteUrl(SITE.ogImage),
@@ -147,7 +148,7 @@
 
 <Seo
 	title="FinGlobe Cooperative, Benin City | Fixed 10% Returns"
-	description="Join FinGlobe Multi-Purpose Cooperative Society in Benin City, Edo State. Earn a fixed 10% per annum on gilt-edged investments, with payouts within 24 working hours and no hidden charges."
+	description="Cooperating for financial security, investment and wealth creation. FinGlobe Cooperative, Benin City: a fixed 10% per annum on gilt-edged securities, withdrawals within 24 working hours, and pooled real estate and mortgage investment."
 	path="/"
 	{jsonLd}
 />
@@ -186,12 +187,20 @@
 					<div class="badge">
 						<span class="dot"></span>Registered in Edo State · No. 0094036
 					</div>
-					<h1>Steady wealth for people who <span class="accent">value integrity.</span></h1>
-					<p class="lede">
-						FinGlobe is a multipurpose cooperative of academics and professionals. Your money sits
-						in short-term gilt-edged securities, earns a fixed 10% per annum, and comes back to you
-						within 24 working hours when you need it.
-					</p>
+					<h1>Cooperating for <span class="accent">Financial Security, Investment and Wealth Creation</span></h1>
+					<div class="lede">
+						<p>
+							FinGlobe is a multipurpose cooperative society of academics and professionals committed to
+							prudent investment management and financial security. Your funds are invested in short-term
+							gilt-edged securities, earn a fixed return of 10% per annum, and are available for
+							withdrawal within 24 working hours of application.
+						</p>
+						<p>
+							Additionally, we pool funds to facilitate real estate and mortgage investment opportunities
+							for interested members, enabling them to participate in investments that may otherwise
+							require substantial individual capital.
+						</p>
+					</div>
 					<div class="cta-row">
 						<a href="/register" class="btn btn-red btn-lg">Start your application <span aria-hidden="true">→</span></a>
 						<a href="#membership" class="btn btn-outline btn-lg">Compare memberships</a>
@@ -642,8 +651,8 @@
 		background: var(--green);
 	}
 	h1 {
-		font-size: clamp(40px, 6vw, 72px);
-		line-height: 1.02;
+		font-size: clamp(36px, 5vw, 60px);
+		line-height: 1.05;
 		letter-spacing: -0.035em;
 		font-weight: 700;
 		text-wrap: balance;
@@ -652,11 +661,14 @@
 		color: var(--red);
 	}
 	.lede {
-		font-size: clamp(17px, 1.6vw, 20px);
-		line-height: 1.55;
+		font-size: clamp(16px, 1.4vw, 18.5px);
+		line-height: 1.6;
 		color: var(--text-2);
-		max-width: 540px;
+		max-width: 600px;
 		text-wrap: pretty;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
 	}
 	.cta-row {
 		display: flex;

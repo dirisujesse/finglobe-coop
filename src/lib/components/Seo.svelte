@@ -34,7 +34,7 @@
 	<meta property="og:image" content={image} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="FinGlobe Cooperative — steady wealth for people who value integrity." />
+	<meta property="og:image:alt" content="FinGlobe Cooperative: Cooperating for Financial Security, Investment and Wealth Creation." />
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={title} />

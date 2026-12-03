@@ -7,6 +7,7 @@ export const SITE = {
 	/** Canonical origin. Search engines are told this is the main address of every page. */
 	url: 'https://finglobecoop.com',
 	name: 'FinGlobe Cooperative',
+	slogan: 'Cooperating for Financial Security, Investment and Wealth Creation',
 	legalName: 'FinGlobe Multi-Purpose Cooperative Society Ltd',
 	registrationNumber: '0094036',
 	foundingYear: '2013',
