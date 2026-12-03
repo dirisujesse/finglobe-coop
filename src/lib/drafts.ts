@@ -6,7 +6,7 @@
  * Browser-only: import this module dynamically from `onMount` so it never runs during SSR.
  */
 import { Dexie, type EntityTable } from 'dexie';
-import { LAST_STEP, blankForm, type RegistrationForm } from './registration.ts';
+import { LAST_STEP, blankForm, type RegistrationForm } from '@finglobe/shared/registration.ts';
 
 export interface Draft {
 	id: number;

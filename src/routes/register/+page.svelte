@@ -2,7 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { deserialize } from '$app/forms';
 	import { page } from '$app/state';
-	import Logo from '#lib/components/Logo.svelte';
+	import Logo from '@finglobe/shared/components/Logo.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { track } from '#lib/analytics.ts';
 	import {
@@ -27,7 +27,7 @@
 		type Category,
 		type FieldErrors,
 		type RegistrationForm
-	} from '#lib/registration.ts';
+	} from '@finglobe/shared/registration.ts';
 
 	import type { Draft } from '#lib/drafts.ts';
 

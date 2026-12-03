@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import Logo from '#lib/components/Logo.svelte';
+	import Logo from '@finglobe/shared/components/Logo.svelte';
 
 	const notFound = $derived(page.status === 404);
 </script>

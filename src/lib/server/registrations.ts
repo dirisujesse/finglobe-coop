@@ -12,8 +12,8 @@ import {
 	blankForm,
 	fullName,
 	type RegistrationForm
-} from '#lib/registration.ts';
-import { DocumentExistsError, createDocument, isStorageConfigured, uploadFile } from './firebase.ts';
+} from '@finglobe/shared/registration.ts';
+import { DocumentExistsError, createDocument, isStorageConfigured, uploadFile } from '@finglobe/shared/server/firebase.ts';
 
 const COLLECTION = 'registrations';
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '../app.css';
+	import '@finglobe/shared/styles/base.css';
 	import { afterNavigate } from '$app/navigation';
 	import { startAnalytics, track, trackPageView } from '#lib/analytics.ts';
 	import type { LayoutProps } from './$types';

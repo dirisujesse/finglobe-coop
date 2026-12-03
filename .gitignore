@@ -6,8 +6,8 @@ node_modules
 .netlify
 .wrangler
 .cloudflare
-/.svelte-kit
-/build
+.svelte-kit
+build
 
 # OS
 .DS_Store

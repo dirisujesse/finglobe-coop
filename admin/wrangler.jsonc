@@ -1,0 +1,20 @@
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	// The back-office Worker. Serve it on admin.finglobecoop.com (Settings → Domains & Routes).
+	"name": "finglobe-backoffice",
+	"compatibility_date": "2026-11-01",
+	"observability": { "enabled": true },
+
+	// Keep variables added in the dashboard (e.g. ADMIN_EMAILS) when deploying from git.
+	"keep_vars": true,
+
+	// Back-office database. Its tables are created and upgraded automatically on first use.
+	"d1_databases": [{ "binding": "DB", "database_name": "finglobe-backoffice" }],
+
+	// Cloudflare Email Sending (sign-in codes), domain mail.finglobecoop.com.
+	"send_email": [
+		{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@mail.finglobecoop.com"] }
+	]
+	// Set in the dashboard (Settings → Variables and Secrets), not here:
+	//   AUTH_SECRET (Secret), ADMIN_EMAILS (Text), FIREBASE_* (Secret). See README.md.
+}

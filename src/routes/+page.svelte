@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Logo from '#lib/components/Logo.svelte';
+	import Logo from '@finglobe/shared/components/Logo.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { track } from '#lib/analytics.ts';
-	import { SITE, absoluteUrl } from '#lib/site.ts';
-	import { formatNaira, INTEREST_RATE } from '#lib/registration.ts';
+	import { SITE, absoluteUrl } from '@finglobe/shared/site.ts';
+	import { formatNaira, INTEREST_RATE } from '@finglobe/shared/registration.ts';
 
 	const presidentPhoto = '/images/president.jpg';
 

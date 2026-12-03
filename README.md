@@ -1,7 +1,17 @@
 # FinGlobe Cooperative — finglobecoop.com
 
-Landing page and online membership application for FinGlobe Multi-Purpose Cooperative Society Ltd.
-Built with SvelteKit 3 (Svelte 5), stored in Firebase Firestore, deployed to Cloudflare Workers.
+Landing page, online membership application and staff back office for FinGlobe Multi-Purpose
+Cooperative Society Ltd. Built with SvelteKit 3 (Svelte 5) on Cloudflare Workers.
+
+This repository is an npm workspace with two apps, each its own Cloudflare Worker:
+
+| Folder             | App                                  | Worker                | Domain                   |
+| ------------------ | ------------------------------------ | --------------------- | ------------------------ |
+| `/` (root)         | Public site and membership form      | `finglobe-coop`       | `finglobecoop.com`       |
+| `admin/`           | Staff back office                    | `finglobe-backoffice` | `admin.finglobecoop.com` |
+| `packages/shared/` | Code both use: form rules, Firebase, email, logo, base styles | — | — |
+
+Public site routes:
 
 | Route       | What it is                                                                       |
 | ----------- | -------------------------------------------------------------------------------- |
@@ -37,14 +47,13 @@ Sent with Cloudflare Email Sending from `no-reply@mail.finglobecoop.com` (bindin
 `wrangler.jsonc`; templates in `src/lib/server/email.ts`). Replies go to `info@finglobecoop.com`, which
 Email Routing forwards to the cooperative's Gmail. In local development emails are printed to the terminal.
 
-## Back office (admin.finglobecoop.com)
+## Back office (`admin/`, admin.finglobecoop.com)
 
-The back office is served only on the **admin.finglobecoop.com** subdomain, at its root
-(e.g. `admin.finglobecoop.com/members`). Nothing on the public site links to it, `/admin` on the public
-domain returns 404, it's not in the sitemap or robots.txt, analytics is off there, and routes are
-resolved on the server so the public JavaScript doesn't list its pages. (The hostname will still appear
-in public certificate-transparency logs, so the real protection is the sign-in, not secrecy.) The pages
-live in `src/routes/admin/`; `src/hooks.ts` maps the subdomain onto them.
+A separate app and Worker, so the public site contains none of its code. Nothing on the public site links
+to it and it's not in any sitemap; its pages send `noindex` and its robots.txt disallows everything.
+(The hostname will still appear in public certificate-transparency logs once it has an HTTPS certificate,
+so the real protection is the sign-in, not secrecy.) New website applications are fetched from Firestore
+automatically (about once a minute while staff are using it).
 
 Staff sign in with a 6-digit code emailed to their **@finglobecoop.com** address, plus an authenticator-app
 code if they've turned on two-factor authentication (recovery codes are issued for lost phones; admins can
@@ -68,7 +77,7 @@ How the books work: double-entry. Every operation posts a balanced voucher to th
 (`src/lib/server/books/`); balances are always computed from the vouchers, never stored. Mistakes are
 corrected by reversal, so nothing is deleted. Money is stored in kobo.
 
-Data lives in a Cloudflare D1 database (`finglobe-backoffice`). Its tables are created and upgraded
+Back-office data lives in a Cloudflare D1 database (`finglobe-backoffice`, bound to the back-office Worker only). Its tables are created and upgraded
 automatically on first use (`src/lib/server/db/migrations.ts`), so deploys need no migration step.
 Firestore remains the intake store for website applications.
 
@@ -150,55 +159,38 @@ cp .dev.vars.example .dev.vars   # then fill in the values
 npm run dev
 ```
 
-Open the back office at <http://admin.localhost:5173> (any `admin.` hostname maps to it; sign-in codes are
-printed in the terminal). Dev runs the server inside the Cloudflare `workerd` runtime (via `@cloudflare/vite-plugin`), so it
-behaves like production. Type checking: `npm run check`.
+Back office: put `AUTH_SECRET` and `ADMIN_EMAILS` (plus the `FIREBASE_*` values) in `admin/.dev.vars`, then
+`npm run dev:admin` and open <http://localhost:5174>; sign-in codes are printed in the terminal.
+
+Dev runs the server inside the Cloudflare `workerd` runtime (via `@cloudflare/vite-plugin`), so it
+behaves like production. Type checking: `npm run check` and `npm run check:admin`.
 
 ## Deploying to Cloudflare Workers
 
-Worker settings are in `wrangler.jsonc`. Log in once with `npx wrangler login`, then set the secrets:
+Both Workers deploy automatically from GitHub (Workers Builds) on every push.
 
-```bash
-npx wrangler secret put FIREBASE_PROJECT_ID
-```
+**Public site — Worker `finglobe-coop`** (existing project, root directory `/`):
 
-```bash
-npx wrangler secret put FIREBASE_CLIENT_EMAIL
-```
+- Build command `npm run build`, deploy command `npx wrangler deploy`.
+- Variables and Secrets (type *Secret*): `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`,
+  `FIREBASE_PRIVATE_KEY`, optional `FIREBASE_STORAGE_BUCKET`.
+- Custom domain: `finglobecoop.com`.
 
-```bash
-npx wrangler secret put FIREBASE_PRIVATE_KEY
-```
+**Back office — Worker `finglobe-backoffice`** (Workers & Pages → Create → Import a repository → this repo):
 
-```bash
-npx wrangler secret put FIREBASE_STORAGE_BUCKET
-```
+- Project name `finglobe-backoffice` (must match `admin/wrangler.jsonc`), **root directory `admin`**,
+  build command `npm run build`, deploy command `npx wrangler deploy`.
+- Variables and Secrets: `AUTH_SECRET` (*Secret*; `openssl rand -base64 32`), `ADMIN_EMAILS` (*Text*,
+  e.g. `you@finglobecoop.com`), and the same `FIREBASE_*` secrets as the public site.
+  `keep_vars` is on, so deploys keep variables added in the dashboard.
+- Custom domain: `admin.finglobecoop.com`.
+- The D1 database `finglobe-backoffice` already exists (created by an earlier deploy) and is reused by
+  name. If a build log shows a D1 permission error, create it under **Storage & databases → D1**.
 
-```bash
-npx wrangler secret put AUTH_SECRET
-```
-
-```bash
-npx wrangler secret put ADMIN_EMAILS
-```
-
-(Or add them in the dashboard under **Workers & Pages → finglobe-coop → Settings → Variables and Secrets**,
-type *Secret*.)
-
-The D1 database `finglobe-backoffice` is created by Wrangler on the first deploy. If the build log shows a
-D1 permission error instead, create it once under **Storage & databases → D1 → Create** with that name,
-then deploy again.
-
-Then build and deploy:
-
-```bash
-npm run deploy
-```
-
-To serve the site, add both custom domains under the Worker's **Settings → Domains & Routes** in the
-Cloudflare dashboard: `finglobecoop.com` (public site) and `admin.finglobecoop.com` (back office).
+Manual deploys: `npm run deploy` (public) or `npm run deploy -w admin` (back office), after
+`npx wrangler login`.
 
 ## Assets
 
 - The president's portrait is `static/images/president.jpg`; replace that file to update it.
-- The logo and favicon are inline SVG (`src/lib/components/Logo.svelte`, `src/lib/assets/favicon.svg`).
+- The logo is inline SVG (`packages/shared/src/components/Logo.svelte`); favicons are in `static/`.

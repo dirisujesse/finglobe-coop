@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SITE, absoluteUrl } from '#lib/site.ts';
+	import { SITE, absoluteUrl } from '@finglobe/shared/site.ts';
 
 	interface Props {
 		title: string;

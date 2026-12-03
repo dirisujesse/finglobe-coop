@@ -20,16 +20,6 @@ export const variables = defineEnvVars({
 		schema: optional,
 		description: 'Service account private key (private_key in the JSON key). Literal \\n escapes are allowed.'
 	},
-	AUTH_SECRET: {
-		schema: optional,
-		description:
-			'Back office: random secret (32+ characters) used to protect sign-in codes and 2FA secrets. Generate with `openssl rand -base64 32`.'
-	},
-	ADMIN_EMAILS: {
-		schema: optional,
-		description:
-			'Back office: comma-separated @finglobecoop.com addresses that are always allowed in as administrators (used to bootstrap the first admin).'
-	},
 	FIREBASE_STORAGE_BUCKET: {
 		schema: optional,
 		description: 'Optional Cloud Storage bucket for passport photos, e.g. my-project.firebasestorage.app.'

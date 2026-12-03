@@ -1,0 +1,10 @@
+{
+	"name": "@finglobe/shared",
+	"version": "0.0.1",
+	"private": true,
+	"description": "Code shared by the public site and the back office: form rules, Firebase, email, logo and base styles.",
+	"type": "module",
+	"exports": {
+		"./*": "./src/*"
+	}
+}

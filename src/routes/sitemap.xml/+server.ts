@@ -1,4 +1,4 @@
-import { SITE } from '#lib/site.ts';
+import { SITE } from '@finglobe/shared/site.ts';
 
 // Built once at deploy time; lastmod is the deploy date.
 export const prerender = true;
