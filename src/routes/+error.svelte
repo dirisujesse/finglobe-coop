@@ -54,7 +54,7 @@
 	}
 	.btn {
 		padding: 14px 22px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		font-weight: 600;
 		border: 1px solid var(--line-input);
 		background: #fff;

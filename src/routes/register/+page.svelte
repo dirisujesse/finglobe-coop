@@ -1007,7 +1007,7 @@
 		gap: 14px;
 		padding: 11px 12px;
 		border: 0;
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		background: transparent;
 		text-align: left;
 		color: inherit;
@@ -1066,7 +1066,7 @@
 	.notice {
 		border: 1px solid var(--line);
 		background: #fff;
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		padding: 16px;
 		font-size: 13.5px;
 		line-height: 1.5;
@@ -1091,7 +1091,7 @@
 		min-width: 0;
 		background: #fff;
 		border: 1px solid var(--line);
-		border-radius: 24px;
+		border-radius: var(--radius-lg);
 		overflow: hidden;
 		scroll-margin-top: 16px;
 	}
@@ -1167,7 +1167,7 @@
 	.field select {
 		height: 50px;
 		padding: 0 14px;
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		border: 1.5px solid var(--line-input);
 		font-size: 16px;
 		background: var(--field);
@@ -1231,7 +1231,7 @@
 	.chip {
 		font: 600 15px var(--sans);
 		padding: 11px 16px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		border: 1.5px solid var(--line-input);
 		background: #fff;
@@ -1252,7 +1252,7 @@
 	.cat {
 		text-align: left;
 		cursor: pointer;
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		padding: 24px;
 		border: 2px solid var(--line);
 		background: #fff;
@@ -1320,7 +1320,7 @@
 	/* Step 2 */
 	.bank-box {
 		border: 1px solid var(--line);
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		padding: 22px;
 		display: flex;
 		flex-direction: column;
@@ -1349,7 +1349,7 @@
 	}
 	.plan {
 		border: 1.5px solid var(--line);
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 		background: #fff;
 	}
@@ -1375,7 +1375,7 @@
 		width: 24px;
 		height: 24px;
 		flex: none;
-		border-radius: 7px;
+		border-radius: var(--radius-xs);
 		border: 2px solid var(--line);
 		background: #fff;
 		color: #fff;
@@ -1419,7 +1419,7 @@
 		display: flex;
 		align-items: center;
 		height: 50px;
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		border: 1.5px solid var(--line-input);
 		background: var(--field);
 		padding: 0 14px;
@@ -1453,7 +1453,7 @@
 		gap: 12px;
 		background: var(--navy);
 		color: #aeb9d6;
-		border-radius: 14px;
+		border-radius: var(--radius-sm);
 		padding: 16px 18px;
 		font-size: 14px;
 	}
@@ -1475,7 +1475,7 @@
 		gap: 1px;
 		background: var(--line);
 		border: 1px solid var(--line);
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 	}
 	.summary > div {
@@ -1516,7 +1516,7 @@
 	}
 	.photo {
 		aspect-ratio: 3 / 4;
-		border-radius: 14px;
+		border-radius: var(--radius-sm);
 		border: 1.5px dashed #b8bdc9;
 		background: repeating-linear-gradient(135deg, #f1f2f5 0 8px, #f7f7f9 8px 16px);
 		background-size: cover;
@@ -1568,7 +1568,7 @@
 	.check .box {
 		width: 22px;
 		height: 22px;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		margin-top: 1px;
 		border-color: #b8bdc9;
 		font-size: 13px;
@@ -1593,7 +1593,7 @@
 	.alert {
 		background: #fdecec;
 		color: var(--red-dark);
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		padding: 12px 16px;
 		font-size: 14.5px;
 		font-weight: 500;
@@ -1623,7 +1623,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		font: 600 15px var(--sans);
 		cursor: pointer;
 		padding: 14px 22px;
@@ -1705,7 +1705,7 @@
 		align-items: center;
 		gap: 16px;
 		border: 1.5px solid var(--line);
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		padding: 18px 20px;
 	}
 	.draft-info {

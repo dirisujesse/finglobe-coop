@@ -475,7 +475,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 10px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		font-weight: 600;
 		transition:
 			background-color 0.15s,
@@ -630,7 +630,7 @@
 		gap: 10px;
 		padding: 6px 12px 6px 8px;
 		border: 1px solid var(--line-input);
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		background: #fff;
 		font: 500 12.5px var(--mono);
 		color: var(--blue);
@@ -668,7 +668,7 @@
 	.calc {
 		background: var(--navy);
 		color: #fff;
-		border-radius: 24px;
+		border-radius: var(--radius-lg);
 		padding: 32px;
 		box-shadow: 0 30px 60px -20px rgba(14, 27, 61, 0.45);
 		display: flex;
@@ -712,7 +712,7 @@
 		font: 500 12px var(--mono);
 		background: var(--red);
 		padding: 5px 10px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		white-space: nowrap;
 	}
 	.calc-amount {
@@ -753,7 +753,7 @@
 	.tenures button {
 		font: 600 15px var(--sans);
 		padding: 12px 0;
-		border-radius: 12px;
+		border-radius: var(--radius-sm);
 		cursor: pointer;
 		border: 1px solid rgba(255, 255, 255, 0.2);
 		background: transparent;
@@ -769,7 +769,7 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 1px;
 		background: rgba(255, 255, 255, 0.12);
-		border-radius: 16px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 	}
 	.calc-results > div {
@@ -807,7 +807,7 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 		border: 1px solid var(--line);
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		background: #fff;
 		overflow: hidden;
 	}
@@ -870,7 +870,7 @@
 		gap: 1px;
 		background: var(--line);
 		border: 1px solid var(--line);
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 	}
 	.benefit {
@@ -918,7 +918,7 @@
 	.plan {
 		background: #fff;
 		border: 1px solid var(--line);
-		border-radius: 24px;
+		border-radius: var(--radius-lg);
 		padding: 32px;
 		display: flex;
 		flex-direction: column;
@@ -1055,7 +1055,7 @@
 	.chips span {
 		border: 1px solid rgba(255, 255, 255, 0.22);
 		padding: 9px 14px;
-		border-radius: 999px;
+		border-radius: var(--radius-sm);
 		font-size: 15px;
 	}
 	.steps {
@@ -1068,7 +1068,7 @@
 	}
 	.step {
 		background: var(--navy-2);
-		border-radius: 20px;
+		border-radius: var(--radius-md);
 		padding: 28px;
 		display: flex;
 		flex-direction: column;
@@ -1109,7 +1109,7 @@
 		aspect-ratio: 4 / 5;
 		max-width: 460px;
 		width: 100%;
-		border-radius: 24px;
+		border-radius: var(--radius-lg);
 		background: #14171f;
 		display: flex;
 		align-items: flex-end;
@@ -1129,7 +1129,7 @@
 	.caption {
 		position: relative;
 		background: #fff;
-		border-radius: 14px;
+		border-radius: var(--radius-sm);
 		padding: 14px 16px;
 		font-size: 14px;
 		line-height: 1.4;
@@ -1171,7 +1171,7 @@
 	.contact {
 		background: var(--red);
 		color: #fff;
-		border-radius: 28px;
+		border-radius: var(--radius-lg);
 		padding: clamp(32px, 5vw, 64px);
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
@@ -1219,7 +1219,7 @@
 		grid-template-columns: 1fr;
 		gap: 1px;
 		background: rgba(255, 255, 255, 0.22);
-		border-radius: 18px;
+		border-radius: var(--radius-md);
 		overflow: hidden;
 		position: relative;
 		align-self: start;
