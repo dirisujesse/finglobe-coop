@@ -22,7 +22,7 @@
 
 <div class="stack">
 	<div class="page-head">
-		<div><div class="crumbs"><a href="/admin/books">Books</a></div><h1>Record income or expense</h1>
+		<div><div class="crumbs"><a href="/books">Books</a></div><h1>Record income or expense</h1>
 		<p class="muted small">Member savings, shares, investments, loans and fees are recorded from the member’s page instead.</p></div>
 	</div>
 	{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}

@@ -11,7 +11,7 @@
 <div class="stack">
 	<div class="page-head">
 		<div>
-			<div class="crumbs"><a href="/admin/members">Members</a> / <a href="/admin/members/{data.member.id}">{data.member.member_no}</a></div>
+			<div class="crumbs"><a href="/members">Members</a> / <a href="/members/{data.member.id}">{data.member.member_no}</a></div>
 			<h1>Edit {fullName(data.member)}</h1>
 		</div>
 	</div>

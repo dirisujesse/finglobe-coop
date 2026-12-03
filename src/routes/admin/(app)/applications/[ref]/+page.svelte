@@ -23,11 +23,11 @@
 <div class="stack">
 	<div class="page-head">
 		<div>
-			<div class="crumbs"><a href="/admin/applications">Applications</a> / <span class="mono">{a.ref}</span></div>
+			<div class="crumbs"><a href="/applications">Applications</a> / <span class="mono">{a.ref}</span></div>
 			<h1>{a.full_name}</h1>
 			<p class="muted">{a.category} application · submitted {fmtDateTime(a.created_at)} · <span class={badge(a.status)}>{a.status}</span></p>
 		</div>
-		{#if data.member}<a class="btn primary" href="/admin/members/{data.member.id}">Open member {data.member.member_no}</a>{/if}
+		{#if data.member}<a class="btn primary" href="/members/{data.member.id}">Open member {data.member.member_no}</a>{/if}
 	</div>
 
 	{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
@@ -42,7 +42,7 @@
 			<h2>Applicant</h2>
 			<div style="display: flex; gap: 16px; align-items: flex-start">
 				{#if a.photo_path}
-					<img src="/admin/applications/{a.ref}/photo" alt="Passport photograph of {a.full_name}" width="96" height="128" style="object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); flex: none" />
+					<img src="/applications/{a.ref}/photo" alt="Passport photograph of {a.full_name}" width="96" height="128" style="object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); flex: none" />
 				{/if}
 				<dl class="kv" style="flex: 1">
 					<dt>Email</dt><dd><a href="mailto:{d.applicant.email}">{d.applicant.email}</a></dd>

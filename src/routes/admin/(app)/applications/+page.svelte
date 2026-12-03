@@ -43,7 +43,7 @@
 					<tbody>
 						{#each data.applications as a (a.ref)}
 							<tr>
-								<td><a href="/admin/applications/{a.ref}"><b>{a.full_name}</b></a><div class="muted small mono">{a.ref}</div></td>
+								<td><a href="/applications/{a.ref}"><b>{a.full_name}</b></a><div class="muted small mono">{a.ref}</div></td>
 								<td>{a.category}</td>
 								<td>{a.email}<div class="muted small">{a.phone}</div></td>
 								<td>{fmtDateTime(a.created_at)}</td>

@@ -9,7 +9,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ cookies, url }) => {
 	const email = cookies.get(LOGIN_COOKIE);
-	if (!email) redirect(303, '/admin/login' + url.search);
+	if (!email) redirect(303, '/login' + url.search);
 	return { email, minutes: CODE_MINUTES };
 };
 
@@ -25,7 +25,7 @@ export const actions: Actions = {
 	verify: async (event) => {
 		const { request, cookies, url } = event;
 		const email = cookies.get(LOGIN_COOKIE);
-		if (!email) redirect(303, '/admin/login');
+		if (!email) redirect(303, '/login');
 		const code = String((await request.formData()).get('code') ?? '').replace(/\D/g, '');
 		const db = await getDb();
 		const result = await checkCode(db, email, code);
@@ -45,10 +45,10 @@ export const actions: Actions = {
 			userAgent: request.headers.get('user-agent') ?? '',
 			secure: url.protocol === 'https:'
 		});
-		cookies.delete(LOGIN_COOKIE, { path: '/admin/login' });
+		cookies.delete(LOGIN_COOKIE, { path: '/login' });
 		const next = url.searchParams.get('next');
 		if (staff.totp_enabled) {
-			redirect(303, `/admin/login/2fa${next ? `?next=${encodeURIComponent(next)}` : ''}`);
+			redirect(303, `/login/2fa${next ? `?next=${encodeURIComponent(next)}` : ''}`);
 		}
 		await db.prepare('UPDATE staff SET last_login_at = ? WHERE id = ?').bind(new Date().toISOString(), staff.id).run();
 		await audit(db, event, 'login.success', email, { mfa: false }, staff.id);
@@ -58,7 +58,7 @@ export const actions: Actions = {
 	resend: async (event) => {
 		const { cookies } = event;
 		const email = cookies.get(LOGIN_COOKIE);
-		if (!email) redirect(303, '/admin/login');
+		if (!email) redirect(303, '/login');
 		const db = await getDb();
 		const limited = await rateLimited(db, email, ip(event));
 		if (limited) return fail(429, { message: limited });

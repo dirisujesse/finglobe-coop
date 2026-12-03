@@ -14,6 +14,6 @@ export function requireRole(locals: App.Locals, role: Role): StaffSession {
 	return staff;
 }
 
-/** Only allow internal back-office paths as post-login destinations (no open redirects). */
+/** Only allow same-site paths as post-login destinations (no open redirects). */
 export const safeNext = (next: string | null) =>
-	next && /^\/admin(\/[\w\-./?=&%]*)?$/.test(next) && !next.startsWith('/admin/login') ? next : '/admin';
+	next && /^\/(?!\/)[\w\-./?=&%]*$/.test(next) && !next.startsWith('/login') ? next : '/';

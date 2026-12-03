@@ -23,7 +23,7 @@ export const actions: Actions = {
 			}
 			await updateMember(db, id, m);
 		}, () => String(id));
-		if ('ok' in result && result.ok) redirect(303, `/admin/members/${id}`);
+		if ('ok' in result && result.ok) redirect(303, `/members/${id}`);
 		return result;
 	}
 };

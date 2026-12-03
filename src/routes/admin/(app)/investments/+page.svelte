@@ -23,7 +23,7 @@
 					<tbody>
 						{#each data.investments as i (i.id)}
 							<tr>
-								<td><a href="/admin/investments/{i.id}"><b>{i.first_name} {i.surname}</b></a><div class="muted small mono">{i.member_no}</div></td>
+								<td><a href="/investments/{i.id}"><b>{i.first_name} {i.surname}</b></a><div class="muted small mono">{i.member_no}</div></td>
 								<td class="num">{naira(i.principal)}</td>
 								<td>{i.tenure_months} mo @ {percent(i.rate_bp)}</td>
 								<td>{fmtDate(i.start_date)}</td>

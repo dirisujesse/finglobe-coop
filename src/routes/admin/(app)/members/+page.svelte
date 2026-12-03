@@ -11,7 +11,7 @@
 <div class="stack">
 	<div class="page-head">
 		<div><h1>Members</h1><p class="muted small">{data.members.length} shown</p></div>
-		<div class="actions"><a class="btn primary" href="/admin/members/new">Add member</a></div>
+		<div class="actions"><a class="btn primary" href="/members/new">Add member</a></div>
 	</div>
 
 	<form class="filters" method="GET">
@@ -40,7 +40,7 @@
 					<tbody>
 						{#each data.members as m (m.id)}
 							<tr>
-								<td><a href="/admin/members/{m.id}"><b>{fullName(m)}</b></a><div class="muted small mono">{m.member_no}</div></td>
+								<td><a href="/members/{m.id}"><b>{fullName(m)}</b></a><div class="muted small mono">{m.member_no}</div></td>
 								<td>{m.category}</td>
 								<td>{m.phone}</td>
 								<td class="num">{naira(m.savings)}</td>
@@ -57,7 +57,7 @@
 				</table>
 			</div>
 		{:else}
-			<p class="empty">No members found. Approve an application or <a href="/admin/members/new">add a member</a>.</p>
+			<p class="empty">No members found. Approve an application or <a href="/members/new">add a member</a>.</p>
 		{/if}
 	</div>
 </div>

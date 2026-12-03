@@ -7,7 +7,7 @@
 
 <main class="auth">
 	<div class="card auth-card">
-		<a href="/" aria-label="FinGlobe Cooperative — public site"><Logo size={30} /></a>
+		<Logo size={30} />
 		<div class="stack" style="gap: 6px">
 			<span class="eyebrow" style="font-size: 11.5px">BACK OFFICE</span>
 			<h1>{title}</h1>

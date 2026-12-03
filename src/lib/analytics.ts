@@ -2,7 +2,7 @@
  * Firebase Analytics (Google Analytics 4) for the browser.
  *
  * - Loaded lazily after the page is interactive, so it never slows the first render.
- * - Only runs in production builds and never on localhost.
+ * - Only runs in production builds on the public site (never on localhost or the admin subdomain).
  * - Page views: Google's tag sends one automatically when it first loads (the landing page of a
  *   visit). Later client-side navigations don't reload the page, so those are sent manually.
  * - Never send personal details (names, emails, phone or bank numbers) in events.
@@ -27,7 +27,8 @@ type Params = Record<string, string | number | boolean | undefined>;
 let ready: Promise<{ analytics: Analytics; log: typeof import('@firebase/analytics').logEvent } | null> | undefined;
 
 function enabled() {
-	return browser && !dev && !['localhost', '127.0.0.1'].includes(location.hostname);
+	// Never on the back office: its addresses and staff activity must not go to Google.
+	return browser && !dev && !['localhost', '127.0.0.1'].includes(location.hostname) && document.documentElement.dataset.area !== 'bo';
 }
 
 function load() {

@@ -21,7 +21,7 @@ export const actions: Actions = {
 			const m = await approveApplication(db, params.ref!, staff.staffId, form.date('joined_on', 'Joining date'), form.str('note', 500));
 			return { memberId: m.id, memberNo: m.memberNo };
 		}, (_, { params }) => params.ref!);
-		if ('ok' in result && result.ok) redirect(303, `/admin/members/${result.memberId}?welcome=1`);
+		if ('ok' in result && result.ok) redirect(303, `/members/${result.memberId}?welcome=1`);
 		return result;
 	},
 	reject: (event) =>

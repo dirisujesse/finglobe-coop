@@ -17,8 +17,8 @@
 	<div class="page-head">
 		<div><h1>Books</h1><p class="muted small">Every transaction as a numbered voucher. Corrections are made by reversal, so nothing is ever deleted.</p></div>
 		<div class="actions">
-			<a class="btn" href="/admin/books/export?from={data.from}&to={data.to}{data.type ? `&type=${data.type}` : ''}">Export CSV</a>
-			<a class="btn primary" href="/admin/books/new">Record income / expense</a>
+			<a class="btn" href="/books/export?from={data.from}&to={data.to}{data.type ? `&type=${data.type}` : ''}">Export CSV</a>
+			<a class="btn primary" href="/books/new">Record income / expense</a>
 		</div>
 	</div>
 	<form class="filters" method="GET">
@@ -37,10 +37,10 @@
 					<tbody>
 						{#each data.rows as r (r.id)}
 							<tr class:struck={r.reversed_by}>
-								<td><a class="mono" href="/admin/books/{r.id}">#{r.id}</a></td>
+								<td><a class="mono" href="/books/{r.id}">#{r.id}</a></td>
 								<td>{fmtDate(r.entry_date)}</td>
 								<td>{data.types[r.type as keyof typeof data.types] ?? r.type}{r.reverses ? ` of #${r.reverses}` : ''}</td>
-								<td>{#if r.member_id}<a href="/admin/members/{r.member_id}">{r.member_name}</a>{:else}—{/if}</td>
+								<td>{#if r.member_id}<a href="/members/{r.member_id}">{r.member_name}</a>{:else}—{/if}</td>
 								<td class="muted">{r.memo}{r.reference ? ` · ref ${r.reference}` : ''}</td>
 								<td class="num">{naira(r.amount)}</td>
 								<td class="muted small">{r.created_by_email.split('@')[0]}</td>

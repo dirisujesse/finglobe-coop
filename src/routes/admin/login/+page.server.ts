@@ -42,8 +42,8 @@ export const actions: Actions = {
 			// Same response as for staff, so the form can't be used to discover who has access.
 			await audit(db, event, 'login.unknown_email', email);
 		}
-		cookies.set(LOGIN_COOKIE, email, { path: '/admin/login', httpOnly: true, sameSite: 'lax', secure: url.protocol === 'https:', maxAge: CODE_MINUTES * 60 });
+		cookies.set(LOGIN_COOKIE, email, { path: '/login', httpOnly: true, sameSite: 'lax', secure: url.protocol === 'https:', maxAge: CODE_MINUTES * 60 });
 		const next = url.searchParams.get('next');
-		redirect(303, `/admin/login/verify${next ? `?next=${encodeURIComponent(next)}` : ''}`);
+		redirect(303, `/login/verify${next ? `?next=${encodeURIComponent(next)}` : ''}`);
 	}
 };

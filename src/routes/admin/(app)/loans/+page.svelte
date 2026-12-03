@@ -25,7 +25,7 @@
 					<tbody>
 						{#each data.loans as l (l.id)}
 							<tr>
-								<td><a href="/admin/loans/{l.id}"><b>{l.first_name} {l.surname}</b></a><div class="muted small mono">{l.member_no}</div></td>
+								<td><a href="/loans/{l.id}"><b>{l.first_name} {l.surname}</b></a><div class="muted small mono">{l.member_no}</div></td>
 								<td class="num">{naira(l.principal)}</td>
 								<td>{l.tenure_months} mo @ {percent(l.rate_bp)} flat<div class="muted small">{naira(l.instalment)}/month</div></td>
 								<td>{fmtDate(l.disbursed_on)}</td>

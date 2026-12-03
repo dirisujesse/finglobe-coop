@@ -8,5 +8,5 @@ export const POST: RequestHandler = async (event) => {
 	const db = await getDb();
 	if (event.locals.staff) await audit(db, event, 'logout', event.locals.staff.email);
 	await destroySession(db, event.cookies);
-	redirect(303, '/admin/login');
+	redirect(303, '/login');
 };

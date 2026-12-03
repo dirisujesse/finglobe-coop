@@ -13,7 +13,7 @@ export const actions: Actions = {
 			const m = await createMember(db, readMemberForm(form));
 			return { memberId: m.id, memberNo: m.memberNo };
 		}, (r) => r.memberNo);
-		if ('ok' in result && result.ok) redirect(303, `/admin/members/${result.memberId}`);
+		if ('ok' in result && result.ok) redirect(303, `/members/${result.memberId}`);
 		return result;
 	}
 };

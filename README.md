@@ -7,7 +7,7 @@ Built with SvelteKit 3 (Svelte 5), stored in Firebase Firestore, deployed to Clo
 | ----------- | -------------------------------------------------------------------------------- |
 | `/`         | Landing page with the returns calculator, membership comparison, contact details |
 | `/register` | Six-step membership application (`?cat=Investor` / `?cat=Cooperator` preselects) |
-| `/admin`    | Back office for staff (sign-in required; see below)                              |
+
 
 ## How the form works
 
@@ -37,7 +37,14 @@ Sent with Cloudflare Email Sending from `no-reply@mail.finglobecoop.com` (bindin
 `wrangler.jsonc`; templates in `src/lib/server/email.ts`). Replies go to `info@finglobecoop.com`, which
 Email Routing forwards to the cooperative's Gmail. In local development emails are printed to the terminal.
 
-## Back office (`/admin`)
+## Back office (admin.finglobecoop.com)
+
+The back office is served only on the **admin.finglobecoop.com** subdomain, at its root
+(e.g. `admin.finglobecoop.com/members`). Nothing on the public site links to it, `/admin` on the public
+domain returns 404, it's not in the sitemap or robots.txt, analytics is off there, and routes are
+resolved on the server so the public JavaScript doesn't list its pages. (The hostname will still appear
+in public certificate-transparency logs, so the real protection is the sign-in, not secrecy.) The pages
+live in `src/routes/admin/`; `src/hooks.ts` maps the subdomain onto them.
 
 Staff sign in with a 6-digit code emailed to their **@finglobecoop.com** address, plus an authenticator-app
 code if they've turned on two-factor authentication (recovery codes are issued for lost phones; admins can
@@ -143,7 +150,8 @@ cp .dev.vars.example .dev.vars   # then fill in the values
 npm run dev
 ```
 
-Dev runs the server inside the Cloudflare `workerd` runtime (via `@cloudflare/vite-plugin`), so it
+Open the back office at <http://admin.localhost:5173> (any `admin.` hostname maps to it; sign-in codes are
+printed in the terminal). Dev runs the server inside the Cloudflare `workerd` runtime (via `@cloudflare/vite-plugin`), so it
 behaves like production. Type checking: `npm run check`.
 
 ## Deploying to Cloudflare Workers
@@ -187,8 +195,8 @@ Then build and deploy:
 npm run deploy
 ```
 
-To serve on `finglobecoop.com`, add the domain under the Worker's **Settings → Domains & Routes** in the
-Cloudflare dashboard, or add a `routes` entry to `wrangler.jsonc`.
+To serve the site, add both custom domains under the Worker's **Settings → Domains & Routes** in the
+Cloudflare dashboard: `finglobecoop.com` (public site) and `admin.finglobecoop.com` (back office).
 
 ## Assets
 

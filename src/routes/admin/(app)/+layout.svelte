@@ -8,21 +8,21 @@
 	type Role = 'viewer' | 'officer' | 'admin';
 	const rank: Record<Role, number> = { viewer: 0, officer: 1, admin: 2 };
 	const nav: { href: string; label: string; role: Role; badge?: () => number }[] = [
-		{ href: '/admin', label: 'Dashboard', role: 'viewer' },
-		{ href: '/admin/applications', label: 'Applications', role: 'viewer', badge: () => data.pending },
-		{ href: '/admin/members', label: 'Members', role: 'viewer' },
-		{ href: '/admin/loans', label: 'Loans', role: 'viewer' },
-		{ href: '/admin/investments', label: 'Investments', role: 'viewer' },
-		{ href: '/admin/books', label: 'Books', role: 'viewer' },
-		{ href: '/admin/reports', label: 'Reports', role: 'viewer' },
-		{ href: '/admin/accounts', label: 'Chart of accounts', role: 'viewer' },
-		{ href: '/admin/staff', label: 'Staff', role: 'admin' },
-		{ href: '/admin/audit', label: 'Audit log', role: 'admin' },
-		{ href: '/admin/settings', label: 'Settings', role: 'admin' }
+		{ href: '/', label: 'Dashboard', role: 'viewer' },
+		{ href: '/applications', label: 'Applications', role: 'viewer', badge: () => data.pending },
+		{ href: '/members', label: 'Members', role: 'viewer' },
+		{ href: '/loans', label: 'Loans', role: 'viewer' },
+		{ href: '/investments', label: 'Investments', role: 'viewer' },
+		{ href: '/books', label: 'Books', role: 'viewer' },
+		{ href: '/reports', label: 'Reports', role: 'viewer' },
+		{ href: '/accounts', label: 'Chart of accounts', role: 'viewer' },
+		{ href: '/staff', label: 'Staff', role: 'admin' },
+		{ href: '/audit', label: 'Audit log', role: 'admin' },
+		{ href: '/settings', label: 'Settings', role: 'admin' }
 	];
 	const items = $derived(nav.filter((n) => rank[data.staff.role as Role] >= rank[n.role]));
 	const active = (href: string) =>
-		href === '/admin' ? page.url.pathname === '/admin' : page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+		href === '/' ? page.url.pathname === '/' : page.url.pathname === href || page.url.pathname.startsWith(href + '/');
 	let menuOpen = $state(false);
 	$effect(() => {
 		page.url.pathname;
@@ -33,7 +33,7 @@
 <div class="shell">
 	<aside class="side no-print" class:open={menuOpen}>
 		<div class="side-top">
-			<a href="/admin" class="brand"><Logo size={28} /></a>
+			<a href="/" class="brand"><Logo size={28} /></a>
 			<button class="menu-btn" aria-expanded={menuOpen} aria-controls="bo-nav" onclick={() => (menuOpen = !menuOpen)}>Menu</button>
 		</div>
 		<nav id="bo-nav" aria-label="Back office">
@@ -45,11 +45,11 @@
 			{/each}
 		</nav>
 		<div class="me">
-			<a href="/admin/account" class:on={active('/admin/account')}>
+			<a href="/account" class:on={active('/account')}>
 				<span class="who">{data.staff.name || data.staff.email}</span>
 				<span class="role">{data.staff.role}{data.staff.totpEnabled ? ' · 2FA on' : ''}</span>
 			</a>
-			<form method="POST" action="/admin/logout"><button class="linkish">Sign out</button></form>
+			<form method="POST" action="/logout"><button class="linkish">Sign out</button></form>
 		</div>
 	</aside>
 	<main class="content">

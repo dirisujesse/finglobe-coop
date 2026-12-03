@@ -13,8 +13,8 @@
 <div class="stack">
 	<div class="page-head">
 		<div>
-			<div class="crumbs"><a href="/admin/loans">Loans</a> / #{l.id}</div>
-			<h1>{naira(l.principal)} loan to <a href="/admin/members/{l.member_id}">{l.first_name} {l.surname}</a></h1>
+			<div class="crumbs"><a href="/loans">Loans</a> / #{l.id}</div>
+			<h1>{naira(l.principal)} loan to <a href="/members/{l.member_id}">{l.first_name} {l.surname}</a></h1>
 			<p class="muted">{l.tenure_months} months at {percent(l.rate_bp)} flat p.a. · disbursed {fmtDate(l.disbursed_on)}{l.purpose ? ` · ${l.purpose}` : ''} · <span class={badge(l.status)}>{l.status}</span></p>
 		</div>
 	</div>
@@ -30,7 +30,7 @@
 		<section class="card">
 			<h2>Record a repayment</h2>
 			{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
-			{#if form && 'entryId' in form}<div class="alert ok">Recorded as voucher <a href="/admin/books/{form.entryId}">#{form.entryId}</a>.</div>{/if}
+			{#if form && 'entryId' in form}<div class="alert ok">Recorded as voucher <a href="/books/{form.entryId}">#{form.entryId}</a>.</div>{/if}
 			<form method="POST" action="?/repay" class="form" use:enhance={() => { busy = true; return async ({ update }) => { await update(); busy = false; }; }}>
 				<div class="form-grid">
 					<label class="field"><span>Amount (₦) <span class="hint">instalment {naira(l.instalment)}</span></span><input name="amount" inputmode="decimal" required placeholder={nairaPlain(Math.min(l.instalment, l.outstanding))} /></label>
@@ -69,7 +69,7 @@
 					<tbody>
 						{#each data.payments as p (p.id)}
 							<tr class:struck={p.reversed_by}>
-								<td><a class="mono" href="/admin/books/{p.id}">#{p.id}</a></td>
+								<td><a class="mono" href="/books/{p.id}">#{p.id}</a></td>
 								<td>{fmtDate(p.entry_date)}</td>
 								<td>{ENTRY_LABELS[p.type] ?? p.type}{p.reference ? ` · ${p.reference}` : ''}</td>
 								<td class="num">{naira(Math.abs(p.principal))}</td>

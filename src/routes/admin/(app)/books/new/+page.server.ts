@@ -32,7 +32,7 @@ export const actions: Actions = {
 				})
 			};
 		}, (r) => `voucher ${r.entryId}`);
-		if ('ok' in result && result.ok) redirect(303, `/admin/books/${result.entryId}`);
+		if ('ok' in result && result.ok) redirect(303, `/books/${result.entryId}`);
 		return result;
 	},
 	journal: async (event) => {
@@ -55,7 +55,7 @@ export const actions: Actions = {
 				})
 			};
 		}, (r) => `voucher ${r.entryId}`);
-		if ('ok' in result && result.ok) redirect(303, `/admin/books/${result.entryId}`);
+		if ('ok' in result && result.ok) redirect(303, `/books/${result.entryId}`);
 		return result;
 	}
 };

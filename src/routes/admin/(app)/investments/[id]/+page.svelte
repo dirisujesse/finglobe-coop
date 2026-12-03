@@ -22,11 +22,11 @@
 <div class="stack">
 	<div class="page-head">
 		<div>
-			<div class="crumbs"><a href="/admin/investments">Investments</a> / #{i.id}</div>
-			<h1>{naira(i.principal)} for <a href="/admin/members/{i.member_id}">{i.first_name} {i.surname}</a></h1>
+			<div class="crumbs"><a href="/investments">Investments</a> / #{i.id}</div>
+			<h1>{naira(i.principal)} for <a href="/members/{i.member_id}">{i.first_name} {i.surname}</a></h1>
 			<p class="muted">{i.tenure_months} months at {percent(i.rate_bp)} p.a. · {fmtDate(i.start_date)} → {fmtDate(i.maturity_date)} · {i.liquidation_preference} · <span class={badge(i.status)}>{label(i.status)}</span></p>
 		</div>
-		{#if i.rolled_into}<a class="btn" href="/admin/investments/{i.rolled_into}">Rolled into #{i.rolled_into}</a>{/if}
+		{#if i.rolled_into}<a class="btn" href="/investments/{i.rolled_into}">Rolled into #{i.rolled_into}</a>{/if}
 	</div>
 
 	<div class="stats">
@@ -35,7 +35,7 @@
 	</div>
 
 	{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
-	{#if form && 'entryId' in form}<div class="alert ok">Recorded as voucher <a href="/admin/books/{form.entryId}">#{form.entryId}</a>.</div>{/if}
+	{#if form && 'entryId' in form}<div class="alert ok">Recorded as voucher <a href="/books/{form.entryId}">#{form.entryId}</a>.</div>{/if}
 
 	{#if data.canRecord && i.status === 'active'}
 		<div class="cols">
@@ -89,7 +89,7 @@
 				<thead><tr><th>Voucher</th><th>Date</th><th>Type</th><th>Details</th></tr></thead>
 				<tbody>
 					{#each data.entries as e (e.id)}
-						<tr class:struck={e.reversed_by}><td><a class="mono" href="/admin/books/{e.id}">#{e.id}</a></td><td>{fmtDate(e.entry_date)}</td><td>{ENTRY_LABELS[e.type] ?? e.type}</td><td class="muted">{e.memo}</td></tr>
+						<tr class:struck={e.reversed_by}><td><a class="mono" href="/books/{e.id}">#{e.id}</a></td><td>{fmtDate(e.entry_date)}</td><td>{ENTRY_LABELS[e.type] ?? e.type}</td><td class="muted">{e.memo}</td></tr>
 					{/each}
 				</tbody>
 			</table>

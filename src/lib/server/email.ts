@@ -12,6 +12,9 @@ import {
 import { SITE } from '#lib/site.ts';
 import { bindings } from './cf.ts';
 
+/** The back office lives on its own subdomain; kept server-side so it never appears in public pages. */
+const BACK_OFFICE = 'https://admin.finglobecoop.com';
+
 export const FROM = { name: 'FinGlobe Cooperative', email: 'no-reply@mail.finglobecoop.com' };
 
 
@@ -108,12 +111,12 @@ export function applicationAlert(f: RegistrationForm, ref: string, photoStored: 
 		to: '', // set by caller
 		replyTo: f.email,
 		subject,
-		text: `A new membership application was submitted.\n\n${rowsText(rows)}\n\nReply to this email to contact the applicant. Review it in the back office: ${SITE.url}/admin/applications/${ref}`,
+		text: `A new membership application was submitted.\n\n${rowsText(rows)}\n\nReply to this email to contact the applicant. Review it in the back office: ${BACK_OFFICE}/applications/${ref}`,
 		html: layout(
 			'New membership application',
 			p(`A new <b>${esc(f.cat)}</b> application was submitted. Reply to this email to contact the applicant.`) +
 				rowsTable(rows) +
-				p(`<a href="${SITE.url}/admin/applications/${encodeURIComponent(ref)}" style="color:#1B3A8C;font-weight:bold">Review in the back office →</a>`)
+				p(`<a href="${BACK_OFFICE}/applications/${encodeURIComponent(ref)}" style="color:#1B3A8C;font-weight:bold">Review in the back office →</a>`)
 		)
 	};
 }

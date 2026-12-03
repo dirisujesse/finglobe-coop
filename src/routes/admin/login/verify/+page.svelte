@@ -37,6 +37,6 @@
 	</form>
 	<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px">
 		<form method="POST" action={withNext('resend')} use:enhance><button class="linkish">Send a new code</button></form>
-		<a href="/admin/login">Use a different email</a>
+		<a href="/login">Use a different email</a>
 	</div>
 </AuthCard>

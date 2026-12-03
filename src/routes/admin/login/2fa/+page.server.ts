@@ -8,7 +8,7 @@ import type { StaffRow } from '#lib/server/auth/login.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	if (!locals.staff) redirect(303, '/admin/login');
+	if (!locals.staff) redirect(303, '/login');
 	if (locals.staff.mfaOk) redirect(303, safeNext(url.searchParams.get('next')));
 	return { email: locals.staff.email };
 };
@@ -17,10 +17,10 @@ export const actions: Actions = {
 	verify: async (event) => {
 		const { locals, request, url } = event;
 		const s = locals.staff;
-		if (!s) redirect(303, '/admin/login');
+		if (!s) redirect(303, '/login');
 		const db = await getDb();
 		const staff = await db.prepare('SELECT * FROM staff WHERE id = ?').bind(s.staffId).first<StaffRow>();
-		if (!staff) redirect(303, '/admin/login');
+		if (!staff) redirect(303, '/login');
 		const code = String((await request.formData()).get('code') ?? '');
 		const kind = await checkSecondFactor(db, staff, code);
 		if (!kind) {
@@ -34,6 +34,6 @@ export const actions: Actions = {
 	},
 	cancel: async ({ cookies }) => {
 		await destroySession(await getDb(), cookies);
-		redirect(303, '/admin/login');
+		redirect(303, '/login');
 	}
 };

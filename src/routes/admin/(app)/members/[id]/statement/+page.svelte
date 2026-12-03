@@ -12,7 +12,7 @@
 <div class="stack statement">
 	<div class="page-head no-print">
 		<div>
-			<div class="crumbs"><a href="/admin/members">Members</a> / <a href="/admin/members/{m.id}">{m.member_no}</a></div>
+			<div class="crumbs"><a href="/members">Members</a> / <a href="/members/{m.id}">{m.member_no}</a></div>
 			<h1>Statement</h1>
 		</div>
 		<form class="filters" method="GET">

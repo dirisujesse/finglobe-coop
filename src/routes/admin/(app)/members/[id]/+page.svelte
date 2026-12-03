@@ -42,13 +42,13 @@
 <div class="stack">
 	<div class="page-head">
 		<div>
-			<div class="crumbs"><a href="/admin/members">Members</a> / <span class="mono">{m.member_no}</span></div>
+			<div class="crumbs"><a href="/members">Members</a> / <span class="mono">{m.member_no}</span></div>
 			<h1>{fullName(m)}</h1>
-			<p class="muted">{m.category} · joined {fmtDate(m.joined_on)} · <span class={badge(m.status)}>{m.status}</span>{#if m.application_ref} · from application <a class="mono" href="/admin/applications/{m.application_ref}">{m.application_ref}</a>{/if}</p>
+			<p class="muted">{m.category} · joined {fmtDate(m.joined_on)} · <span class={badge(m.status)}>{m.status}</span>{#if m.application_ref} · from application <a class="mono" href="/applications/{m.application_ref}">{m.application_ref}</a>{/if}</p>
 		</div>
 		<div class="actions">
-			<a class="btn" href="/admin/members/{m.id}/statement">Statement</a>
-			{#if data.canRecord}<a class="btn" href="/admin/members/{m.id}/edit">Edit details</a>{/if}
+			<a class="btn" href="/members/{m.id}/statement">Statement</a>
+			{#if data.canRecord}<a class="btn" href="/members/{m.id}/edit">Edit details</a>{/if}
 		</div>
 	</div>
 
@@ -66,10 +66,10 @@
 		<section class="card no-print">
 			<div class="card-head"><h2>Record a transaction</h2></div>
 			<div class="tabs">
-				{#each tabs as [key, text] (key)}<a href="?tab={key}" class:on={tab === key} data-sveltekit-noscroll data-sveltekit-replacestate>{text}</a>{/each}
+				{#each tabs as [key, text] (key)}<a href="?tab={key}" class:on={tab === key} data-sveltekit-reset="false" data-sveltekit-replacestate>{text}</a>{/each}
 			</div>
 			{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
-			{#if lastVoucher}<div class="alert ok">Recorded as voucher <a href="/admin/books/{lastVoucher}">#{lastVoucher}</a>.</div>{/if}
+			{#if lastVoucher}<div class="alert ok">Recorded as voucher <a href="/books/{lastVoucher}">#{lastVoucher}</a>.</div>{/if}
 			<form
 				method="POST"
 				action="?/{tab}&tab={tab}"
@@ -128,7 +128,7 @@
 						<tbody>
 							{#each data.investments as i (i.id)}
 								<tr>
-									<td><a href="/admin/investments/{i.id}">{naira(i.principal)}</a></td>
+									<td><a href="/investments/{i.id}">{naira(i.principal)}</a></td>
 									<td>{i.tenure_months} mo @ {percent(i.rate_bp)}</td>
 									<td>{fmtDate(i.maturity_date)}</td>
 									<td><span class={badge(i.status)}>{label(i.status)}</span></td>
@@ -148,7 +148,7 @@
 						<tbody>
 							{#each data.loans as l (l.id)}
 								<tr>
-									<td><a href="/admin/loans/{l.id}">{naira(l.principal)}</a><div class="muted small">{l.tenure_months} mo @ {percent(l.rate_bp)} flat</div></td>
+									<td><a href="/loans/{l.id}">{naira(l.principal)}</a><div class="muted small">{l.tenure_months} mo @ {percent(l.rate_bp)} flat</div></td>
 									<td>{fmtDate(l.disbursed_on)}</td>
 									<td class="num">{naira(l.outstanding)}{#if l.arrears}<div class="neg small">{naira(l.arrears)} in arrears</div>{/if}</td>
 									<td><span class={badge(l.status)}>{l.status}</span></td>
@@ -162,7 +162,7 @@
 	</div>
 
 	<section class="card flush">
-		<div class="card-head"><h2>Recent activity</h2><a class="small" href="/admin/members/{m.id}/statement">Full statement</a></div>
+		<div class="card-head"><h2>Recent activity</h2><a class="small" href="/members/{m.id}/statement">Full statement</a></div>
 		{#if data.activity.length}
 			<div class="table-wrap">
 				<table class="data">
@@ -170,7 +170,7 @@
 					<tbody>
 						{#each data.activity as a (a.id)}
 							<tr class:struck={a.reversed_by}>
-								<td><a href="/admin/books/{a.id}" class="mono">#{a.id}</a></td>
+								<td><a href="/books/{a.id}" class="mono">#{a.id}</a></td>
 								<td>{fmtDate(a.entry_date)}</td>
 								<td>{ENTRY_LABELS[a.type] ?? a.type}</td>
 								<td class="muted">{a.memo}{a.reference ? ` · ref ${a.reference}` : ''}</td>
