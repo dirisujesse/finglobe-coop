@@ -367,14 +367,14 @@
 	}
 	/* A writing line with its label above it. */
 	.line {
-		min-height: 9.5mm;
+		min-height: 11mm;
 		border-bottom: 1px solid var(--rule);
 		display: flex;
 		align-items: flex-start;
 		padding-top: 2px;
 	}
 	.line.tall {
-		min-height: 13mm;
+		min-height: 15mm;
 	}
 	.lbl {
 		font-size: 8pt;
@@ -391,7 +391,7 @@
 	}
 	.digits span {
 		width: 6.5mm;
-		height: 5mm;
+		height: 6mm;
 		border: 1px solid var(--rule);
 		margin-left: -1px;
 	}
@@ -516,10 +516,10 @@
 			padding: 0;
 		}
 		.line {
-			min-height: 8.5mm;
+			min-height: 10mm;
 		}
 		.line.tall {
-			min-height: 12mm;
+			min-height: 14mm;
 		}
 		.break {
 			break-before: page;
