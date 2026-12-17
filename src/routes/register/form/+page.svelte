@@ -123,14 +123,14 @@
 		</div>
 	</section>
 
-	<section>
+	<section class="keep">
 		<h2><span>3</span> Source of funds and bank account</h2>
 		<div class="stack">
 			{@render ticks('Source of funds * (tick all that apply):', SOURCES)}
 			{@render field('Other source of funds (please state)')}
 			<div class="row bank">
 				{@render field('Bank name *')}
-				<div class="field">
+				<div class="field acct">
 					<span class="lbl">Account number (NUBAN) *</span>
 					<span class="digits">{#each Array(10) as _, i (i)}<span></span>{/each}</span>
 				</div>
@@ -272,8 +272,8 @@
 		--soft: #d5d9e2;
 		--muted-ink: #5a6275;
 		/* One writing-line height and one gap between fields, used everywhere. */
-		--write: 9mm;
-		--gap: 4.5mm;
+		--write: 7mm;
+		--gap: 3.5mm;
 		width: min(210mm, 100% - 24px);
 		margin: 20px auto 48px;
 		background: #fff;
@@ -378,7 +378,7 @@
 	}
 	.row {
 		display: grid;
-		gap: var(--gap) 7mm;
+		gap: var(--gap);
 		align-items: end;
 	}
 	.two {
@@ -398,34 +398,45 @@
 		margin-top: 5mm;
 	}
 
-	/* A field: its label, then a writing line of a fixed height. */
+	/* A field: a light box with its label in the top corner and room to write below it,
+	   so each label clearly belongs to its own space. */
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 1px;
 		min-width: 0;
+		border: 1px solid var(--rule);
+		border-radius: 3px;
+		padding: 1.2mm 2.5mm 0;
 	}
 	.lbl {
 		font-size: 8.5pt;
+		line-height: 1.2;
 		color: var(--muted-ink);
 	}
 	.write {
 		display: block;
 		height: var(--write);
-		border-bottom: 1px solid var(--rule);
 	}
 	.tall .write {
-		height: calc(var(--write) * 1.6);
+		height: calc(var(--write) * 1.7);
+	}
+	/* The account number: the same box, divided into ten cells. */
+	.field.acct {
+		padding-bottom: 0;
 	}
 	.digits {
 		display: flex;
 		height: var(--write);
+		margin: 1mm -2.5mm 0;
+		border-top: 1px solid var(--rule);
 	}
 	.digits span {
-		width: 7mm;
+		flex: 1 0 7mm;
 		height: 100%;
-		border: 1px solid var(--rule);
-		margin-left: -1px;
+		border-left: 1px solid var(--rule);
+	}
+	.digits span:first-child {
+		border-left: 0;
 	}
 
 	.box {
