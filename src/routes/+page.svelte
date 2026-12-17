@@ -8,6 +8,17 @@
 
 	const presidentPhoto = '/images/president.jpg';
 
+	// The hero headline alternates between the slogan and the tagline. The slogan is what is
+	// rendered on the server (and stays put for anyone who prefers reduced motion).
+	let headline = $state(0);
+	onMount(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const id = setInterval(() => {
+			if (!document.hidden) headline = (headline + 1) % 2;
+		}, 7000);
+		return () => clearInterval(id);
+	});
+
 	// Unfinished applications saved on this device (see #lib/drafts.ts)
 	let draftCount = $state(0);
 	onMount(async () => {
@@ -105,7 +116,12 @@
 			'Returns after every AGM',
 			'Cooperators receive their share of returns immediately after the AGM.'
 		],
-		['Seamless share exit', 'Part or full sale of shareholding processed within three months.']
+		['Seamless share exit', 'Part or full sale of shareholding processed within three months.'],
+		[
+			'Real estate and mortgage',
+			'Opportunity to participate in real estate and mortgage investments that may otherwise require substantial individual capital.'
+		],
+		['Monthly statements', 'Access to monthly financial statement of account.']
 	];
 
 	const investorRows = [
@@ -187,7 +203,14 @@
 					<div class="badge">
 						<span class="dot"></span>Registered in Edo State · No. 0094036
 					</div>
-					<h1>Cooperating for <span class="accent">Financial Security, Investment and Wealth Creation</span></h1>
+					<h1 class="headline">
+						<span class="line" class:on={headline === 0} aria-hidden={headline !== 0}
+							>Cooperating for <span class="accent">Financial Security, Investment and Wealth Creation</span></span
+						>
+						<span class="line" class:on={headline === 1} aria-hidden={headline !== 1}
+							>Steady wealth for people who <span class="accent">value integrity</span></span
+						>
+					</h1>
 					<div class="lede">
 						<p>
 							FinGlobe is a multipurpose cooperative society of academics and professionals committed to
@@ -375,7 +398,10 @@
 						</li>
 					{/each}
 				</ol>
-				<a href="/register" class="btn btn-white btn-lg">Fill the registration form →</a>
+				<div class="join-cta">
+					<a href="/register" class="btn btn-white btn-lg">Fill the registration form →</a>
+					<a href="/register/form" class="paper-link">Prefer paper? Download the form (PDF)</a>
+				</div>
 			</div>
 		</section>
 
@@ -395,31 +421,24 @@
 			</figure>
 			<div class="bio">
 				<span class="eyebrow">MEET THE PRESIDENT</span>
-				<h2>Academic Excellence. Banking Experience. Professional Leadership.</h2>
+				<h2>Academic Excellence. Banking Experience. Institutional Leadership. Professional Integrity.</h2>
 				<p>
-					FinGlobe MPCSL is led by Dr. O. S. Abusomwan, an Associate Professor of Monetary and
-					Financial Economics at the University of Benin, whose academic expertise and professional
-					banking experience provide valuable leadership for the Society’s financial and investment
-					activities.
+					FinGlobe MPCSL is led by Dr. O. S. Abusomwan, an Associate Professor of Monetary and Financial Economics at the University of Benin, whose distinguished academic background, professional banking experience and institutional leadership provide a strong foundation for the Society’s strategic direction and financial management.
 				</p>
 				<p>
-					Dr. Abusomwan holds a Bachelor’s degree in Banking and Finance, a Master’s degree in
-					Economics and Statistics, and a PhD in Monetary and Financial Economics.
+					Dr. Abusomwan holds a Bachelor’s degree in Banking and Finance, a Master’s degree in Economics and Statistics, and a PhD in Monetary and Financial Economics.
 				</p>
 				<p>
-					Before venturing into academia, he served as Operations Manager at United Bank for Africa Plc
-					(UBA), where he distinguished himself professionally, earning recognition as Best Trainee at
-					the bank’s Head Office, Marina, Lagos. He also served as Brand Champion and as UBA’s
-					representative to the Standards Organisation of Nigeria.
+					Before transitioning into academia, he served as Operations Manager at United Bank for Africa Plc (UBA), where he distinguished himself professionally, earning recognition as Best Trainee at the Bank’s Head Office, Marina, Lagos. He also served as Brand Champion and as UBA’s representative to the Standards Organisation of Nigeria.
 				</p>
 				<p>
-					Under his leadership, FinGlobe is supported by a management team comprising seasoned
-					professionals and experts in economics, finance, investment management and real estate.
+					His leadership experience extends beyond banking and academia. Within the Academic Staff Union of Universities (ASUU), University of Benin Branch, he served as Treasurer and subsequently as Secretary. As Immediate Past Secretary, he brings valuable experience in financial stewardship, organisational administration, institutional governance and stakeholder engagement.
 				</p>
 				<p>
-					The combination of academic scholarship, practical banking experience and multidisciplinary
-					professional expertise provides a strong foundation for the Society’s commitment to prudent
-					investment management, financial security, transparency and sustainable wealth creation.
+					Under his leadership, FinGlobe MPCSL is supported by a multidisciplinary management team comprising seasoned professionals and experts in economics, finance, investment management and real estate.
+				</p>
+				<p>
+					The combination of academic scholarship, practical banking experience, institutional leadership and multidisciplinary professional expertise provides a strong foundation for the Society’s commitment to prudent financial management, responsible investment practices, transparency, accountability and sustainable wealth creation.
 				</p>
 				<p class="closing">
 					At FinGlobe, sound financial decisions begin with knowledge, experience and integrity.
@@ -463,7 +482,7 @@
 	<footer>
 		<div class="container footer-inner">
 			<span>© {new Date().getFullYear()} FinGlobe Multi-Purpose Cooperative Society Ltd · Reg. No. 0094036</span>
-			<span class="mono">finglobecoop.com</span>
+			<span><i>{SITE.tagline}</i> · <span class="mono">finglobecoop.com</span></span>
 		</div>
 	</footer>
 </div>
@@ -553,6 +572,21 @@
 	.btn-white:hover {
 		background: var(--red);
 		color: #fff;
+	}
+	.join-cta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 14px 24px;
+	}
+	.paper-link {
+		color: #fff;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.paper-link:hover {
+		color: #ffd3d5;
 	}
 
 	/* Header */
@@ -680,6 +714,25 @@
 	}
 	.accent {
 		color: var(--red);
+	}
+	/* Both headlines share one grid cell, so the hero keeps the height of the longer one. */
+	.headline {
+		display: grid;
+	}
+	.headline .line {
+		grid-area: 1 / 1;
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(6px);
+		transition:
+			opacity 0.7s ease,
+			transform 0.7s ease,
+			visibility 0.7s;
+	}
+	.headline .line.on {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
 	}
 	.lede {
 		font-size: clamp(16px, 1.4vw, 18.5px);

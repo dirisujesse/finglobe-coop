@@ -530,6 +530,7 @@
 				<span class="eyebrow">MEMBERSHIP APPLICATION</span>
 				<h1>Join FinGlobe</h1>
 				<p>About 8 minutes. Your progress is saved on this device as you go, so you can finish later.</p>
+				<p class="paper">Prefer paper? <a href="/register/form">Download the form (PDF)</a></p>
 			</div>
 			<ol class="step-list">
 				{#each STEPS as s, i (s.label)}
@@ -949,6 +950,12 @@
 		color: var(--muted);
 	}
 	.help a {
+		font-weight: 600;
+	}
+	.intro .paper {
+		font-size: 14px;
+	}
+	.intro .paper a {
 		font-weight: 600;
 	}
 

@@ -17,7 +17,8 @@
 		"deploy": "npm run build && wrangler deploy",
 		"dev:admin": "npm run dev -w admin",
 		"build:admin": "npm run build -w admin",
-		"check:admin": "npm run check -w admin"
+		"check:admin": "npm run check -w admin",
+		"form:pdf": "node scripts/form-pdf.mjs"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "^5.20261201.1",

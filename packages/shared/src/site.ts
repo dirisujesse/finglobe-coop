@@ -8,6 +8,8 @@ export const SITE = {
 	url: 'https://finglobecoop.com',
 	name: 'FinGlobe Cooperative',
 	slogan: 'Cooperating for Financial Security, Investment and Wealth Creation',
+	/** Used interchangeably with the slogan (the owner's wish): the hero alternates between them. */
+	tagline: 'Steady wealth for people who value integrity',
 	legalName: 'FinGlobe Multi-Purpose Cooperative Society Ltd',
 	registrationNumber: '0094036',
 	foundingYear: '2013',
