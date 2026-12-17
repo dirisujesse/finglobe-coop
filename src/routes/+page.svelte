@@ -400,7 +400,7 @@
 				</ol>
 				<div class="join-cta">
 					<a href="/register" class="btn btn-white btn-lg">Fill the registration form →</a>
-					<a href="/register/form" class="paper-link">Prefer paper? Download the form (PDF)</a>
+					<a href="/register/form" class="paper-link">Prefer paper? Download a form (PDF)</a>
 				</div>
 			</div>
 		</section>

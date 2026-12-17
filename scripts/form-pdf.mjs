@@ -1,21 +1,25 @@
 /**
- * Prints the paper membership form (/register/form) to static/finglobe-membership-form.pdf.
+ * Prints the paper application forms to static/:
+ *   /register/form/investor   → finglobe-investor-form.pdf
+ *   /register/form/cooperator → finglobe-cooperator-form.pdf
  *
  *   npm run dev            # in another terminal
- *   npm run form:pdf       # optional: FORM_URL=http://localhost:5174/register/form
+ *   npm run form:pdf       # optional: SITE_URL=http://localhost:5174
  *
  * Needs Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`).
  */
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 
-const url = process.env.FORM_URL ?? 'http://localhost:5173/register/form';
-const out = fileURLToPath(new URL('../static/finglobe-membership-form.pdf', import.meta.url));
-
+const site = process.env.SITE_URL ?? 'http://localhost:5173';
 const browser = await chromium.launch();
-const page = await browser.newPage();
-await page.goto(url, { waitUntil: 'networkidle' });
-await page.emulateMedia({ media: 'print' });
-await page.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true });
+for (const kind of ['investor', 'cooperator']) {
+	const out = fileURLToPath(new URL(`../static/finglobe-${kind}-form.pdf`, import.meta.url));
+	const page = await browser.newPage();
+	await page.goto(`${site}/register/form/${kind}`, { waitUntil: 'networkidle' });
+	await page.emulateMedia({ media: 'print' });
+	await page.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true });
+	await page.close();
+	console.log(`Saved ${out}`);
+}
 await browser.close();
-console.log(`Saved ${out}`);
