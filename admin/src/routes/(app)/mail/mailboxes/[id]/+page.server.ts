@@ -8,12 +8,13 @@ import { assignableStaff } from '#lib/server/mail/threads.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-	requireRole(locals, 'admin');
+	const staff = requireRole(locals, 'admin');
 	const db = await getDb();
 	const id = Number(params.id);
 	const box = Number.isInteger(id) ? await db.prepare('SELECT * FROM mailboxes WHERE id = ?').bind(id).first<Mailbox>() : null;
 	if (!box) error(404, 'Mailbox not found');
-	return { box, access: await mailboxAccess(db, id), people: await assignableStaff(db) };
+	const access = await mailboxAccess(db, id);
+	return { box, access, people: await assignableStaff(db), mine: access.some((a) => a.id === staff.staffId && a.member) };
 };
 
 const target = (_: unknown, ctx: { params: Record<string, string> }) => `mailbox ${ctx.params.id}`;

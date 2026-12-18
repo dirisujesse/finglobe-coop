@@ -27,7 +27,7 @@
 			<h1>{b.address}</h1>
 			<p class="muted">{b.name}{b.purpose ? ` · ${b.purpose}` : ''}</p>
 		</div>
-		<div class="actions"><a class="btn" href="/mail?box={b.id}&status=all">Conversations</a></div>
+		{#if data.mine && b.receives}<div class="actions"><a class="btn" href="/mail?box={b.id}&status=all">Conversations</a></div>{/if}
 	</div>
 
 	{#if form?.message}<div class="alert" role="alert">{form.message}</div>{/if}
@@ -40,7 +40,7 @@
 
 	<section class="card">
 		<h2>Who works in this mailbox</h2>
-		<p class="small muted">They see every conversation in it. Officers and administrators reply; viewers only read. Administrators see every mailbox anyway; tick them to get emails about new mail.</p>
+		<p class="small muted">Only the people ticked here see its conversations, administrators included (anyone else only sees a conversation if it’s assigned to them). Officers and administrators reply; viewers only read. For a send-only mailbox, access means they can send from it.</p>
 		<form method="POST" action="?/access" class="form" use:enhance={submit}>
 			<div class="table-wrap">
 				<table class="data">

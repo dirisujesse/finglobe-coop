@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const mailboxes = await visibleMailboxes(db, scope);
 	const box = Number(sp.get('box')) || null;
 	const filter = {
-		mailbox: box && (scope.all || scope.boxes.includes(box)) ? box : null,
+		mailbox: box && scope.boxes.includes(box) ? box : null,
 		assignee: sp.get('who') ?? '',
 		q: (sp.get('q') ?? '').trim().slice(0, 100)
 	};
@@ -33,8 +33,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		mailboxes: mailboxes.map((m) => ({ id: m.id, address: m.address, name: m.name, receives: m.receives, active: m.active })),
 		people,
 		me: staff.staffId,
-		canCompose: can(staff, 'officer') && (scope.all || scope.boxes.length > 0),
-		isAdmin: scope.all,
-		hasAccess: scope.all || scope.boxes.length > 0
+		canCompose: can(staff, 'officer') && scope.boxes.length > 0,
+		isAdmin: can(staff, 'admin'),
+		hasAccess: scope.boxes.length > 0
 	};
 };

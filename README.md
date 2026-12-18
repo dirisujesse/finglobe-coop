@@ -56,8 +56,10 @@ same mailbox and the customer's answer comes back into the same conversation.
 - **Mailboxes** (Mail → Mailboxes, administrators): `info@` and `success@` receive mail, and
   `no-reply@` is send-only. Add more any time: an address, a display name, a "Send from" address,
   an optional signature, a default assignee, and an optional forward copy.
-- **Who sees what**: administrators see every mailbox. Other staff see the mailboxes they've been
-  given, plus any conversation assigned to them. Viewers read only; officers and admins reply. Staff
+- **Who sees what**: each person sees only the mailboxes they've been given (Mail → Mailboxes →
+  "Who works in this mailbox"), plus any conversation assigned to them. This includes administrators:
+  they manage mailboxes and access but don't read a mailbox unless they're ticked on it. For a
+  send-only mailbox, access means being allowed to send from it. Viewers read only; officers and admins reply. Staff
   ticked "Email me about new mail" get a notice with the sender and subject only (never the content).
   Assigning a conversation emails the assignee a link.
 - **How mail arrives**: Cloudflare Email Routing → "Send to a Worker" → `finglobe-backoffice`.

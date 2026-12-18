@@ -49,7 +49,7 @@
 	</div>
 
 	{#if !data.hasAccess && !data.threads.length && data.status === 'open' && !data.filter.q}
-		<div class="alert info">You haven’t been given a mailbox yet. An administrator can add you under Mail → Mailboxes; conversations assigned to you will show here.</div>
+		<div class="alert info">{data.isAdmin ? 'You haven’t given yourself a mailbox yet: open Mailboxes, choose one and tick yourself under “Who works in this mailbox”.' : 'You haven’t been given a mailbox yet. An administrator can add you under Mail → Mailboxes;'} Conversations assigned to you also show here.</div>
 	{/if}
 
 	<section class="card flush">

@@ -15,7 +15,7 @@
 		<div>
 			<div class="crumbs"><a href="/mail">Mail</a> / Mailboxes</div>
 			<h1>Mailboxes</h1>
-			<p class="muted small">Shared addresses, who works in each, and who hears about new mail. Administrators can open every mailbox.</p>
+			<p class="muted small">Shared addresses, who works in each, and who hears about new mail. Each mailbox is visible only to the staff given access, administrators included.</p>
 		</div>
 	</div>
 

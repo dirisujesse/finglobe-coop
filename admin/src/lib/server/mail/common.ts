@@ -46,40 +46,38 @@ export const STATUSES = ['open', 'pending', 'closed', 'spam'] as const;
 export type Status = (typeof STATUSES)[number];
 
 // ---------------------------------------------------------------------------
-// Who sees what. Administrators see every mailbox. Everyone else sees the mailboxes they have been
-// given (Mail → Mailboxes) plus any conversation assigned to them. Viewers read; officers and
-// administrators reply, assign and close.
+// Who sees what. Everyone, administrators included, sees only the mailboxes they have been given
+// (Mail → Mailboxes) plus any conversation assigned to them, so a mailbox like success@ can be kept
+// to the people who handle it. Administrators manage mailboxes and access but don't read mail they
+// haven't been given. Viewers read; officers and administrators reply, assign and close.
 
 const RANK: Record<Role, number> = { viewer: 0, officer: 1, admin: 2 };
 
 export interface Scope {
 	staffId: number;
 	role: Role;
-	all: boolean;
 	boxes: number[];
 }
 
 export async function scopeOf(db: DB, staff: StaffSession): Promise<Scope> {
-	if (staff.role === 'admin') return { staffId: staff.staffId, role: staff.role, all: true, boxes: [] };
 	const { results } = await db.prepare('SELECT mailbox_id FROM mailbox_staff WHERE staff_id = ?').bind(staff.staffId).all<{ mailbox_id: number }>();
-	return { staffId: staff.staffId, role: staff.role, all: false, boxes: results.map((r) => r.mailbox_id) };
+	return { staffId: staff.staffId, role: staff.role, boxes: results.map((r) => r.mailbox_id) };
 }
 
 /** SQL condition (and its values) limiting mail_threads `alias` to what this person may see. */
 export function scopeWhere(scope: Scope, alias = 't'): [string, unknown[]] {
-	if (scope.all) return ['1 = 1', []];
 	if (!scope.boxes.length) return [`${alias}.assigned_to = ?`, [scope.staffId]];
 	return [`(${alias}.mailbox_id IN (${scope.boxes.map(() => '?').join(', ')}) OR ${alias}.assigned_to = ?)`, [...scope.boxes, scope.staffId]];
 }
 
 export const canSee = (scope: Scope, t: Pick<Thread, 'mailbox_id' | 'assigned_to'>) =>
-	scope.all || scope.boxes.includes(t.mailbox_id) || t.assigned_to === scope.staffId;
+	scope.boxes.includes(t.mailbox_id) || t.assigned_to === scope.staffId;
 
 /** Reply, add notes, assign and change status. */
 export const canWork = (scope: Scope, t: Pick<Thread, 'mailbox_id' | 'assigned_to'>) => RANK[scope.role] >= RANK.officer && canSee(scope, t);
 
 /** Start new conversations from this mailbox. */
-export const canSendFrom = (scope: Scope, mailboxId: number) => RANK[scope.role] >= RANK.officer && (scope.all || scope.boxes.includes(mailboxId));
+export const canSendFrom = (scope: Scope, mailboxId: number) => RANK[scope.role] >= RANK.officer && scope.boxes.includes(mailboxId);
 
 // ---------------------------------------------------------------------------
 // Helpers

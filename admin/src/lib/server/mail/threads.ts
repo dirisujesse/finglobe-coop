@@ -90,12 +90,10 @@ export async function needsAttention(db: DB, scope: Scope) {
 	return r?.n ?? 0;
 }
 
-/** Mailboxes this person can see (all active ones for administrators). */
+/** Mailboxes this person has been given. */
 export async function visibleMailboxes(db: DB, scope: Scope) {
-	const sql = scope.all
-		? 'SELECT * FROM mailboxes ORDER BY active DESC, receives DESC, address'
-		: `SELECT * FROM mailboxes WHERE id IN (${scope.boxes.map(() => '?').join(', ') || 'NULL'}) ORDER BY active DESC, receives DESC, address`;
-	const { results } = await db.prepare(sql).bind(...(scope.all ? [] : scope.boxes)).all<Mailbox>();
+	const sql = `SELECT * FROM mailboxes WHERE id IN (${scope.boxes.map(() => '?').join(', ') || 'NULL'}) ORDER BY active DESC, receives DESC, address`;
+	const { results } = await db.prepare(sql).bind(...scope.boxes).all<Mailbox>();
 	return results;
 }
 

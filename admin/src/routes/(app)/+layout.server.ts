@@ -22,7 +22,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		loanRequests: r?.loans ?? 0,
 		/** Open conversations that are unassigned (in my mailboxes) or assigned to me. */
 		mail: await needsAttention(db, scope),
-		/** Whether this person has any mailbox (administrators always do). */
-		hasMail: scope.all || scope.boxes.length > 0
+		/** Whether this person has been given any mailbox. */
+		hasMail: scope.boxes.length > 0
 	};
 };
