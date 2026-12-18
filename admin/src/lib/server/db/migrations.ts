@@ -371,5 +371,11 @@ INSERT INTO mailboxes (address, name, purpose, receives, send_from) VALUES
 	('info@finglobecoop.com', 'FinGlobe Cooperative', 'General enquiries from the public and members', 1, 'info@mail.finglobecoop.com'),
 	('success@finglobecoop.com', 'FinGlobe Member Success', 'Help for members: accounts, statements, loans and investments', 1, 'success@mail.finglobecoop.com'),
 	('no-reply@finglobecoop.com', 'FinGlobe Cooperative', 'Send-only: announcements and notices that need no reply', 0, 'no-reply@mail.finglobecoop.com');
+`,
+	/* 5: friendlier sender names, shown as the sender in inboxes ("Success from FinGlobe Cooperative") */ `
+-- Only where the name is still the one first set up, so names changed by an administrator stay.
+UPDATE mailboxes SET name = 'Info from FinGlobe Cooperative' WHERE address = 'info@finglobecoop.com' AND name = 'FinGlobe Cooperative';
+UPDATE mailboxes SET name = 'Success from FinGlobe Cooperative' WHERE address = 'success@finglobecoop.com' AND name = 'FinGlobe Member Success';
+UPDATE mailboxes SET name = 'Notices from FinGlobe Cooperative' WHERE address = 'no-reply@finglobecoop.com' AND name = 'FinGlobe Cooperative';
 `
 ];

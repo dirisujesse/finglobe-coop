@@ -92,7 +92,7 @@ async function deliver(o: Outgoing): Promise<string> {
 }
 
 const signed = (text: string, mailbox: Mailbox, staff: StaffSession) => {
-	const sig = mailbox.signature.trim() || `${staff.name || 'The FinGlobe team'}\n${mailbox.name}`;
+	const sig = mailbox.signature.trim() || `${staff.name || 'The FinGlobe team'}\nFinGlobe Cooperative · ${mailbox.address}`;
 	return `${text.trim()}\n\n${sig}`;
 };
 

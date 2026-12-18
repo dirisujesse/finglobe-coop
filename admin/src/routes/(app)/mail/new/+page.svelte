@@ -54,7 +54,7 @@
 				<label class="field"><span>Cc <span class="hint">(optional)</span></span><input name="cc" maxlength="2000" autocomplete="off" /></label>
 				<label class="field"><span>Subject</span><input name="subject" required maxlength="300" /></label>
 				<label class="field"><span>Message</span><textarea name="body" rows="12" required maxlength="50000"></textarea></label>
-				<p class="small muted hint-line">Signed with: {mb?.signature ? mb.signature.split('\n')[0] + (mb.signature.includes('\n') ? '…' : '') : `${data.name || 'The FinGlobe team'}, ${mb?.name ?? ''}`}</p>
+				<p class="small muted hint-line">Shows as “{mb?.name}” in their inbox. Signed with: {mb?.signature ? mb.signature.split('\n')[0] + (mb.signature.includes('\n') ? '…' : '') : `${data.name || 'The FinGlobe team'}, FinGlobe Cooperative · ${mb?.address ?? ''}`}</p>
 				<label class="field"><span>Attachments <span class="hint">(up to 10 files, 15 MB in all)</span></span><input type="file" name="files" multiple /></label>
 				<div><button class="btn primary" disabled={busy}>{busy ? 'Sending…' : 'Send'}</button></div>
 			</form>

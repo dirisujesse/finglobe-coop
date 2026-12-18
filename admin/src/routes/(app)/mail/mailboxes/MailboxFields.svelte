@@ -17,7 +17,7 @@
 
 <div class="form-grid">
 	<label class="field"><span>Address <span class="hint">(what people write to)</span></span><input name="address" required maxlength="200" value={box?.address ?? ''} placeholder="loans@finglobecoop.com" /></label>
-	<label class="field"><span>Display name</span><input name="name" required maxlength="120" value={box?.name ?? ''} placeholder="FinGlobe Loans" /></label>
+	<label class="field"><span>Display name <span class="hint">(the sender name in people’s inboxes)</span></span><input name="name" required maxlength="120" value={box?.name ?? ''} placeholder="Loans from FinGlobe Cooperative" /></label>
 	<label class="field"><span>Send from <span class="hint">(on a domain set up for Email Sending)</span></span><input name="send_from" required maxlength="200" value={box?.send_from ?? ''} placeholder="loans@mail.finglobecoop.com" /></label>
 	<label class="field"><span>Purpose <span class="hint">(shown to staff)</span></span><input name="purpose" maxlength="300" value={box?.purpose ?? ''} /></label>
 </div>
@@ -33,5 +33,5 @@
 		<label class="field"><span>Also forward a copy to <span class="hint">(optional, a verified Email Routing destination)</span></span><input name="forward_to" maxlength="400" value={box?.forward_to ?? ''} placeholder="e.g. a Gmail inbox" /></label>
 	</div>
 {/if}
-<label class="field"><span>Signature <span class="hint">(added under every email; empty = the sender’s name and the display name)</span></span><textarea name="signature" rows="3" maxlength="1000">{box?.signature ?? ''}</textarea></label>
+<label class="field"><span>Signature <span class="hint">(added under every email; empty = the sender’s name, “FinGlobe Cooperative” and the address)</span></span><textarea name="signature" rows="3" maxlength="1000">{box?.signature ?? ''}</textarea></label>
 <label class="check"><input type="checkbox" name="active" checked={box ? Boolean(box.active) : true} /> Active</label>
