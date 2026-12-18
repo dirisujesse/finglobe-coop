@@ -214,9 +214,17 @@
 			<h2>Contact</h2>
 			<dl class="kv">
 				<dt>Phone</dt><dd>{m.phone}{m.other_phone ? ` · ${m.other_phone}` : ''}</dd>
-				<dt>Email</dt><dd>{m.email || '—'}</dd>
+				<dt>Email</dt><dd>{m.email || '—'}{#if m.email && data.canRecord} · <a href="/mail/new?member={m.id}" class="no-print">Send an email</a>{/if}</dd>
 				<dt>Address</dt><dd>{m.address || '—'}</dd>
 			</dl>
+			{#if data.mail.length}
+				<h3 class="mail-h">Email conversations</h3>
+				<ul class="mail-list">
+					{#each data.mail as t (t.id)}
+						<li><a href="/mail/{t.id}">{t.subject || '(no subject)'}</a> <span class="small muted">{fmtDate(t.last_message_at)} · {t.mailbox_address} · {t.status === 'pending' ? 'waiting on them' : t.status}</span></li>
+					{/each}
+				</ul>
+			{/if}
 		</section>
 		<section class="card">
 			<h2>Payout bank account</h2>
@@ -248,3 +256,19 @@
 		{/if}
 	</div>
 </div>
+
+<style>
+	.mail-h {
+		margin: 16px 0 8px;
+		font-size: 14px;
+	}
+	.mail-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 14px;
+	}
+</style>

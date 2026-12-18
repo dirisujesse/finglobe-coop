@@ -9,6 +9,8 @@ const PUBLIC = ['/login'];
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
+	// Worker-internal requests (incoming mail) check their own key; see worker/mail-entry.js.
+	if (path.startsWith('/internal/')) return resolve(event);
 	const db = await getDb();
 	const staff = await readSession(db, event.cookies);
 	event.locals.staff = staff;
@@ -27,7 +29,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Private pages: never indexed, cached, framed or leaked via Referer.
 	response.headers.set('x-robots-tag', 'noindex, nofollow');
 	response.headers.set('cache-control', 'no-store');
-	response.headers.set('x-frame-options', 'DENY');
+	// An email's HTML is shown in a frame on our own pages; everything else may not be framed.
+	if (!response.headers.has('x-frame-options')) response.headers.set('x-frame-options', 'DENY');
 	response.headers.set('referrer-policy', 'no-referrer');
 	return response;
 };

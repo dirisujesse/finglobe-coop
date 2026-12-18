@@ -45,7 +45,51 @@ Public site routes:
 
 Sent with Cloudflare Email Sending from `no-reply@mail.finglobecoop.com` (binding `EMAIL` in
 `wrangler.jsonc`; templates in `src/lib/server/email.ts`). Replies go to `info@finglobecoop.com`, which
-Email Routing forwards to the cooperative's Gmail. In local development emails are printed to the terminal.
+lands in the back office's shared inbox (below). In local development emails are printed to the terminal.
+
+## Shared mailboxes (info@, success@ …) in the back office
+
+The back office has a shared inbox (**Mail** in its sidebar) for the cooperative's service addresses.
+Staff read, reply, assign, add internal notes and close conversations there. Replies go out from the
+same mailbox and the customer's answer comes back into the same conversation.
+
+- **Mailboxes** (Mail → Mailboxes, administrators): `info@` and `success@` receive mail, and
+  `no-reply@` is send-only. Add more any time: an address, a display name, a "Send from" address,
+  an optional signature, a default assignee, and an optional forward copy.
+- **Who sees what**: administrators see every mailbox. Other staff see the mailboxes they've been
+  given, plus any conversation assigned to them. Viewers read only; officers and admins reply. Staff
+  ticked "Email me about new mail" get a notice with the sender and subject only (never the content).
+  Assigning a conversation emails the assignee a link.
+- **How mail arrives**: Cloudflare Email Routing → "Send to a Worker" → `finglobe-backoffice`.
+  - The Worker's `email()` handler (`admin/worker/mail-entry.js`, installed as the Worker's entry by
+    `admin/scripts/worker-entry.mjs` after `vite build`) passes each message to the app.
+  - The app parses it (postal-mime) and files it. A reply joins its conversation through a marker we put
+    in the `References` header of everything we send, or through `In-Reply-To`.
+  - Senders are matched to members by email address.
+  - Attachments are stored in D1. Mail for an unknown or send-only address is bounced.
+- **Viewing safely**: an email's HTML is shown in a sandboxed frame. Scripts never run, and remote
+  images (tracking pixels) stay blocked until someone clicks "Show remote images". Attachments
+  always download; only images display inline.
+- **Sending**: through the same `EMAIL` binding. Today the mailboxes send as
+  `info@mail.finglobecoop.com`, `success@mail.finglobecoop.com` etc. with Reply-To set to the real
+  address, because only `mail.finglobecoop.com` is set up for Email Sending.
+
+### Cloudflare setup (once per receiving address)
+
+1. Dashboard → **finglobecoop.com → Email → Email Routing → Routing rules**.
+2. Edit the rule for `info@finglobecoop.com`: change its action from "Send to an email" (Gmail) to
+   **Send to a Worker → finglobe-backoffice**. Create the same kind of rule for `success@finglobecoop.com`.
+3. To keep a copy in Gmail too, put the Gmail address in the mailbox's "Also forward a copy to" field.
+   It must be a verified destination address under Email Routing; the Gmail already is.
+4. Send a test email to each address. It shows up under Mail, and Mail → Mailboxes shows "Last email in".
+
+Route only the shared addresses to the Worker. Keep staff addresses (and any catch-all rule) forwarding to
+their inboxes, because sign-in codes and notices are delivered to them.
+
+**Optional: send from the real addresses.** Under Email → Email Sending, onboard `finglobecoop.com`
+itself. That adds DNS records on `cf-bounce.finglobecoop.com` and DKIM/DMARC records, and should sit
+alongside Email Routing; check the dashboard's notes before confirming. Then set each mailbox's
+"Send from" to its own address (e.g. `info@finglobecoop.com`).
 
 ## Back office (`admin/`, admin.finglobecoop.com)
 

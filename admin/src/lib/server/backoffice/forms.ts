@@ -55,6 +55,10 @@ export class Form {
 	all(key: string, max = 200) {
 		return this.fd.getAll(key).map((v) => String(v).trim().slice(0, max));
 	}
+	/** Uploaded files (empty file inputs left out). */
+	files(key: string) {
+		return this.fd.getAll(key).filter((v) => typeof v !== 'string');
+	}
 	bool(key: string) {
 		const v = this.fd.get(key);
 		return v === 'on' || v === '1' || v === 'true';

@@ -18,6 +18,8 @@ import { recorded } from '#lib/server/backoffice/receipts.ts';
 import { createRequest } from '#lib/server/backoffice/loanRequests.ts';
 import { savingsArrears } from '#lib/server/backoffice/arrears.ts';
 import { can } from '#lib/server/auth/guard.ts';
+import { scopeOf } from '#lib/server/mail/common.ts';
+import { memberThreads } from '#lib/server/mail/threads.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -67,7 +69,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		loans,
 		activity,
 		today: d,
-		canRecord: can(locals.staff, 'officer')
+		canRecord: can(locals.staff, 'officer'),
+		mail: locals.staff ? await memberThreads(db, await scopeOf(db, locals.staff), id, member.email) : []
 	};
 };
 

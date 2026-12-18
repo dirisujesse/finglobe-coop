@@ -17,13 +17,19 @@
 		badge?: () => number;
 	}
 	const groups: { title: string; items: Item[] }[] = [
-		{ title: '', items: [{ href: '/', label: 'Dashboard', icon: 'dashboard', role: 'viewer' }] },
+		{
+			title: '',
+			items: [
+				{ href: '/', label: 'Dashboard', icon: 'dashboard', role: 'viewer' },
+				{ href: '/mail', label: 'Mail', icon: 'mail', role: 'viewer', badge: () => data.mail }
+			]
+		},
 		{
 			title: 'Members',
 			items: [
 				{ href: '/applications', label: 'Applications', icon: 'inbox', role: 'viewer', badge: () => data.pending },
 				{ href: '/members', label: 'Members', icon: 'users', role: 'viewer' },
-				{ href: '/statements', label: 'Statements', icon: 'mail', role: 'officer' }
+				{ href: '/statements', label: 'Statements', icon: 'receipt', role: 'officer' }
 			]
 		},
 		{
@@ -88,7 +94,7 @@
 						<a href={item.href} class:on={active(item.href)} aria-current={active(item.href) ? 'page' : undefined}>
 							<Icon name={item.icon} />
 							<span class="label">{item.label}</span>
-							{#if item.badge && item.badge()}<span class="count" aria-label="{item.badge()} pending">{item.badge()}</span>{/if}
+							{#if item.badge && item.badge()}<span class="count" aria-label="{item.badge()} waiting">{item.badge()}</span>{/if}
 						</a>
 					{/each}
 				</div>

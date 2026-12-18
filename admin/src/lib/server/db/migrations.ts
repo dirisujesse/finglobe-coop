@@ -266,5 +266,110 @@ CREATE TABLE dividend_runs (
 );
 
 INSERT INTO settings (key, value) VALUES ('require_loan_approval', '1'), ('savings_tracking_from', '');
+`,
+	/* 4: shared mailboxes (info@, success@ …), conversations, staff access */ `
+-- An address the cooperative sends from and (if receives = 1) receives at through Email Routing.
+CREATE TABLE mailboxes (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	address TEXT NOT NULL UNIQUE COLLATE NOCASE,   -- what people write to, e.g. info@finglobecoop.com
+	name TEXT NOT NULL,                            -- display name on outgoing mail
+	purpose TEXT NOT NULL DEFAULT '',
+	receives INTEGER NOT NULL DEFAULT 1,           -- 0 = send-only (incoming mail is refused)
+	send_from TEXT NOT NULL,                       -- must be on a domain onboarded for Email Sending
+	signature TEXT NOT NULL DEFAULT '',
+	forward_to TEXT NOT NULL DEFAULT '',           -- optional copy of incoming mail (verified address)
+	default_assignee INTEGER REFERENCES staff (id),
+	active INTEGER NOT NULL DEFAULT 1,
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- Which staff may work in which mailbox (administrators see every mailbox).
+CREATE TABLE mailbox_staff (
+	mailbox_id INTEGER NOT NULL REFERENCES mailboxes (id),
+	staff_id INTEGER NOT NULL REFERENCES staff (id),
+	notify INTEGER NOT NULL DEFAULT 1,             -- email them when a new conversation arrives
+	PRIMARY KEY (mailbox_id, staff_id)
+);
+
+CREATE TABLE mail_threads (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	mailbox_id INTEGER NOT NULL REFERENCES mailboxes (id),
+	token TEXT NOT NULL UNIQUE,                    -- put in References so replies find their way back
+	subject TEXT NOT NULL DEFAULT '',
+	contact_email TEXT NOT NULL DEFAULT '' COLLATE NOCASE,
+	contact_name TEXT NOT NULL DEFAULT '',
+	member_id INTEGER REFERENCES members (id),
+	status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'pending', 'closed', 'spam')),
+	assigned_to INTEGER REFERENCES staff (id),
+	unread INTEGER NOT NULL DEFAULT 1,
+	message_count INTEGER NOT NULL DEFAULT 0,
+	last_message_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+	last_direction TEXT NOT NULL DEFAULT 'in',
+	snippet TEXT NOT NULL DEFAULT '',
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX mail_threads_box ON mail_threads (mailbox_id, status, last_message_at);
+CREATE INDEX mail_threads_assignee ON mail_threads (assigned_to, status);
+CREATE INDEX mail_threads_contact ON mail_threads (contact_email);
+CREATE INDEX mail_threads_member ON mail_threads (member_id);
+
+-- Incoming and outgoing emails, and internal notes, in a conversation.
+CREATE TABLE mail_messages (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	thread_id INTEGER NOT NULL REFERENCES mail_threads (id),
+	direction TEXT NOT NULL CHECK (direction IN ('in', 'out', 'note')),
+	message_id TEXT NOT NULL DEFAULT '',
+	in_reply_to TEXT NOT NULL DEFAULT '',
+	refs TEXT NOT NULL DEFAULT '',
+	from_email TEXT NOT NULL DEFAULT '',
+	from_name TEXT NOT NULL DEFAULT '',
+	reply_to TEXT NOT NULL DEFAULT '',
+	to_list TEXT NOT NULL DEFAULT '[]',            -- JSON [{name, address}]
+	cc_list TEXT NOT NULL DEFAULT '[]',
+	subject TEXT NOT NULL DEFAULT '',
+	body_text TEXT NOT NULL DEFAULT '',
+	body_html TEXT NOT NULL DEFAULT '',
+	staff_id INTEGER REFERENCES staff (id),        -- who wrote it (outgoing and notes)
+	status TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received', 'sent', 'failed')),
+	error TEXT NOT NULL DEFAULT '',
+	auth TEXT NOT NULL DEFAULT '',                 -- the receiving server's SPF/DKIM/DMARC verdict
+	size INTEGER NOT NULL DEFAULT 0,
+	sent_at TEXT,                                  -- Date header of incoming mail
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX mail_messages_thread ON mail_messages (thread_id, id);
+CREATE INDEX mail_messages_mid ON mail_messages (message_id);
+
+CREATE TABLE mail_attachments (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	message_id INTEGER NOT NULL REFERENCES mail_messages (id),
+	filename TEXT NOT NULL DEFAULT '',
+	content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+	size INTEGER NOT NULL DEFAULT 0,
+	content_id TEXT NOT NULL DEFAULT '',
+	inline INTEGER NOT NULL DEFAULT 0,
+	stored INTEGER NOT NULL DEFAULT 1              -- 0 = too large to keep, only listed
+);
+CREATE INDEX mail_attachments_message ON mail_attachments (message_id);
+
+-- Attachment bytes, in chunks under D1's row size limit.
+CREATE TABLE mail_blobs (
+	attachment_id INTEGER NOT NULL REFERENCES mail_attachments (id),
+	seq INTEGER NOT NULL,
+	data BLOB NOT NULL,
+	PRIMARY KEY (attachment_id, seq)
+);
+
+-- Senders whose mail goes straight to Spam.
+CREATE TABLE mail_blocked (
+	email TEXT PRIMARY KEY COLLATE NOCASE,
+	created_by INTEGER REFERENCES staff (id),
+	created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+INSERT INTO mailboxes (address, name, purpose, receives, send_from) VALUES
+	('info@finglobecoop.com', 'FinGlobe Cooperative', 'General enquiries from the public and members', 1, 'info@mail.finglobecoop.com'),
+	('success@finglobecoop.com', 'FinGlobe Member Success', 'Help for members: accounts, statements, loans and investments', 1, 'success@mail.finglobecoop.com'),
+	('no-reply@finglobecoop.com', 'FinGlobe Cooperative', 'Send-only: announcements and notices that need no reply', 0, 'no-reply@mail.finglobecoop.com');
 `
 ];
