@@ -51,6 +51,12 @@
 				foundingDate: SITE.foundingYear,
 				identifier: { '@type': 'PropertyValue', name: 'Registration number (Edo State)', value: SITE.registrationNumber },
 				address: { '@type': 'PostalAddress', ...SITE.address },
+				department: {
+					'@type': 'FinancialService',
+					name: `${SITE.name} — Branch Office`,
+					address: { '@type': 'PostalAddress', ...SITE.branchOffice },
+					telephone: SITE.phones[0]
+				},
 				areaServed: { '@type': 'Country', name: 'Nigeria' },
 				currenciesAccepted: 'NGN',
 				knowsAbout: ['Cooperative society', 'Savings', 'Investment', 'Shareholding', 'Real estate', 'Mortgage advice'],
@@ -104,7 +110,7 @@
 		['Fixed 10% per annum', 'Predictable returns on every investment, agreed upfront.'],
 		[
 			'No non-performing loans',
-			'Loans never exceed a member’s contributions, so defaults are self-covered.'
+			'Loans rarely exceed a member’s contributions and when they do, they are guaranteed solely by funds of guarantors who are also members of the cooperative, so defaults are self-covered.'
 		],
 		['Paid out in 24 hours', 'Full or part liquidation within 24 working hours of your request.'],
 		['No hidden charges', 'Investors pay no registration, brokerage or shareholding fees.'],
@@ -136,7 +142,7 @@
 
 	const coopRows = [
 		['Status', 'Active'],
-		['Registration fee', '₦5,000'],
+		['Registration fee', formatNaira(SITE.registrationFee)],
 		['Monthly savings', 'From ₦20,000'],
 		['Shareholding', 'From ₦3,000,000'],
 		['Investment', 'Optional'],
@@ -208,7 +214,7 @@
 							>Cooperating for <span class="accent">Financial Security, Investment and Wealth Creation</span></span
 						>
 						<span class="line" class:on={headline === 1} aria-hidden={headline !== 1}
-							>Steady wealth for people who <span class="accent">value integrity</span></span
+							>Where wealth creation and financial security <span class="accent">meet with integrity</span></span
 						>
 					</h1>
 					<div class="lede">
@@ -303,9 +309,10 @@
 					<span class="eyebrow">WHY FINGLOBE</span>
 					<h2>Built so your money is never at risk.</h2>
 					<p>
-						Loans to members never exceed what they’ve contributed, so defaults are covered by the
-						borrower’s own savings. That simple rule means the cooperative carries no non-performing
-						loans.
+						Loans to members rarely exceed what they’ve contributed, so defaults are covered by the
+						borrower’s own savings. When they do, they are guaranteed solely by funds of guarantors who
+						are also members of the cooperative. That simple rule means the cooperative carries no
+						non-performing loans.
 					</p>
 				</div>
 				<div class="benefits">
@@ -460,7 +467,9 @@
 						<span class="k">Call</span><span class="v phones"
 							><a href="tel:+2348149831092">0814 983 1092</a><a href="tel:+2348071213866"
 								>0807 121 3866</a
-							><a href="tel:+2349116710717">0911 671 0717</a></span
+							><a href="tel:+2347066164363">0706 616 4363</a><a href="tel:+2348036330119"
+								>0803 633 0119</a
+							></span
 						>
 					</div>
 					<a href="https://wa.me/2348149831092"
@@ -470,8 +479,13 @@
 						><span class="k">Email</span><span class="v">info@finglobecoop.com</span></a
 					>
 					<div>
-						<span class="k">Visit</span><span class="v address"
+						<span class="k">Head office</span><span class="v address"
 							>FinGlobe Hall, Suite 19, Mammy Lane, NASST, Isiohor, Benin City, Edo State</span
+						>
+					</div>
+					<div>
+						<span class="k">Branch office</span><span class="v address"
+							>74, First East Circular Road, Benin City, Edo State</span
 						>
 					</div>
 				</div>
@@ -1342,6 +1356,7 @@
 	}
 	.k {
 		color: #ffd3d5;
+		flex: none;
 	}
 	.v {
 		font-weight: 600;

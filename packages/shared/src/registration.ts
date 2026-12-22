@@ -226,8 +226,12 @@ export function validateStep(step: number, f: RegistrationForm): FieldErrors {
 
 	if (step === 3) {
 		if (!f.inv && !f.sav && !f.sh) e.plan = 'Choose at least one plan.';
+		else if (f.cat === 'Investor' && !f.inv)
+			e.plan = 'Investors invest — please add an investment. Monthly savings are optional.';
 		else if (f.cat === 'Cooperator' && !f.sav)
 			e.plan = 'Cooperators save monthly — please add a savings plan.';
+		else if (f.cat === 'Cooperator' && !f.sh)
+			e.plan = 'Cooperators hold shares — please add a shareholding (min ₦3,000,000).';
 		else if (f.inv && !(Number(f.invAmt) > 0)) e.plan = 'Enter your investment amount.';
 		else if (f.sav && Number(f.savAmt) < MIN_MONTHLY_SAVINGS)
 			e.plan = 'Minimum monthly savings is ₦20,000.';

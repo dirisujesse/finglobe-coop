@@ -28,6 +28,7 @@
 		type FieldErrors,
 		type RegistrationForm
 	} from '@finglobe/shared/registration.ts';
+	import { SITE } from '@finglobe/shared/site.ts';
 
 	import type { Draft } from '#lib/drafts.ts';
 
@@ -379,9 +380,9 @@
 			name: 'Cooperator' as const,
 			tag: 'ACTIVE MEMBER',
 			points: [
-				'₦5,000 one-time registration',
-				'Monthly savings from ₦20,000',
-				'Shareholding from ₦3,000,000',
+				`${formatNaira(SITE.registrationFee)} one-time registration`,
+				'Monthly savings from ₦20,000 (required)',
+				'Shareholding from ₦3,000,000 (required)',
 				'Dividends and voting rights after AGM'
 			]
 		}
@@ -411,7 +412,7 @@
 				key: 'inv',
 				title: 'Investment',
 				sub: 'Lump sum at a fixed 10% per annum',
-				req: coop ? 'OPTIONAL' : 'RECOMMENDED',
+				req: coop ? 'OPTIONAL' : 'REQUIRED',
 				amountKey: 'invAmt',
 				amountLabel: 'Investment amount',
 				placeholder: '1,000,000',
@@ -442,7 +443,7 @@
 				key: 'sh',
 				title: 'Shareholding',
 				sub: 'Own a stake, vote and share in profits',
-				req: 'MIN ₦3M',
+				req: 'REQUIRED',
 				amountKey: 'shAmt',
 				amountLabel: 'Shareholding amount (min ₦3,000,000)',
 				placeholder: '3,000,000',

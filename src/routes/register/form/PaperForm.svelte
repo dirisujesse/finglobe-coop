@@ -24,16 +24,17 @@
 	const local = (intl: string) => intl.replace(/^\+234(\d{3})(\d{3})(\d{4})$/, '0$1 $2 $3');
 	const phones = SITE.phones.map(local).join(' · ');
 	const a = SITE.address;
+	const b = SITE.branchOffice;
 
 	type Plan = 'investment' | 'savings' | 'shares';
 	const PLANS: Record<FormKind, { plan: Plan; tag: string }[]> = {
 		investor: [
-			{ plan: 'investment', tag: '' },
+			{ plan: 'investment', tag: 'Required' },
 			{ plan: 'savings', tag: 'Optional' }
 		],
 		cooperator: [
 			{ plan: 'savings', tag: 'Required' },
-			{ plan: 'shares', tag: '' },
+			{ plan: 'shares', tag: 'Required' },
 			{ plan: 'investment', tag: 'Optional' }
 		]
 	};
@@ -113,7 +114,8 @@
 			<div>
 				<b>{SITE.legalName}</b>
 				<span>Registered in Edo State · No. {SITE.registrationNumber}</span>
-				<span>{a.streetAddress}, {a.addressLocality}, {a.addressRegion}</span>
+				<span><em>Head office:</em> {a.streetAddress}, {a.addressLocality}, {a.addressRegion}</span>
+				<span><em>Branch office:</em> {b.streetAddress}, {b.addressLocality}, {b.addressRegion}</span>
 				<span>{phones} · {SITE.email}</span>
 			</div>
 		</div>
@@ -165,7 +167,7 @@
 			</div>
 		</div>
 		<div class="line"><span class="lbl">Account name *</span></div>
-		<p class="note">Payouts are made only to this account.</p>
+		<p class="note">Payouts will be made <b>ONLY</b> to this account.</p>
 	</section>
 
 	<section>
@@ -205,8 +207,9 @@
 	<section class="return">
 		<h2>Returning this form</h2>
 		<p>
-			Bring the completed form, with your passport photograph attached, to <b>{a.streetAddress}, {a.addressLocality}</b>, or email a clear scan
-			or photo of every page to <b>{SITE.email}</b>. Questions? Call {phones}.
+			Bring the completed form, with your passport photograph attached, to our head office at <b>{a.streetAddress}, {a.addressLocality}</b>,
+			or our branch office at <b>{b.streetAddress}, {b.addressLocality}</b>, or email a clear scan or photo of every page to
+			<b>{SITE.email}</b>. Questions? Call {phones}.
 		</p>
 	</section>
 
@@ -297,6 +300,11 @@
 	.org b {
 		font-size: 11.5pt;
 		color: var(--navy);
+	}
+	.org em {
+		font-style: normal;
+		font-weight: 600;
+		color: var(--ink);
 	}
 	.photo {
 		flex: none;

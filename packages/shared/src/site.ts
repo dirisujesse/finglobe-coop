@@ -8,13 +8,13 @@ export const SITE = {
 	url: 'https://finglobecoop.com',
 	name: 'FinGlobe Cooperative',
 	slogan: 'Cooperating for Financial Security, Investment and Wealth Creation',
-	/** Used interchangeably with the slogan (the owner's wish): the hero alternates between them. */
-	tagline: 'Steady wealth for people who value integrity',
+	/** The motto, used interchangeably with the slogan (the owner's wish): the hero alternates between them. */
+	tagline: 'Where wealth creation and financial security meet with integrity',
 	legalName: 'FinGlobe Multi-Purpose Cooperative Society Ltd',
 	registrationNumber: '0094036',
 	foundingYear: '2013',
 	email: 'info@finglobecoop.com',
-	phones: ['+2348149831092', '+2348071213866', '+2349116710717'],
+	phones: ['+2348149831092', '+2348071213866', '+2347066164363', '+2348036330119'],
 	whatsapp: '+2348149831092',
 	address: {
 		streetAddress: 'FinGlobe Hall, Suite 19, Mammy Lane, NASST, Isiohor',
@@ -22,6 +22,15 @@ export const SITE = {
 		addressRegion: 'Edo State',
 		addressCountry: 'NG'
 	},
+	/** `address` above is the head office. */
+	branchOffice: {
+		streetAddress: '74, First East Circular Road',
+		addressLocality: 'Benin City',
+		addressRegion: 'Edo State',
+		addressCountry: 'NG'
+	},
+	/** One-time fee for Cooperators, in naira. Investors pay none. */
+	registrationFee: 10_000,
 	president: {
 		name: 'Dr. Osamede Success Abusomwan',
 		jobTitle: 'President',
