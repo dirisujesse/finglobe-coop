@@ -17,6 +17,8 @@ for (const kind of ['investor', 'cooperator']) {
 	const out = fileURLToPath(new URL(`../static/finglobe-${kind}-form.pdf`, import.meta.url));
 	const page = await browser.newPage();
 	await page.goto(`${site}/register/form/${kind}`, { waitUntil: 'networkidle' });
+	// Wait for every picture (the logo): a dev server can still be preparing it at networkidle.
+	await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
 	await page.emulateMedia({ media: 'print' });
 	await page.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true });
 	await page.close();

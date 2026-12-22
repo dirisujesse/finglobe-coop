@@ -113,6 +113,7 @@
 			<Logo size={40} />
 			<div>
 				<b>{SITE.legalName}</b>
+				<i class="motto">{SITE.motto}</i>
 				<span>Registered in Edo State · No. {SITE.registrationNumber}</span>
 				<span><em>Head office:</em> {a.streetAddress}, {a.addressLocality}, {a.addressRegion}</span>
 				<span><em>Branch office:</em> {b.streetAddress}, {b.addressLocality}, {b.addressRegion}</span>
@@ -300,6 +301,11 @@
 	.org b {
 		font-size: 11.5pt;
 		color: var(--navy);
+	}
+	.org .motto {
+		font-size: 9.5pt;
+		color: var(--red);
+		margin-bottom: 2px;
 	}
 	.org em {
 		font-style: normal;

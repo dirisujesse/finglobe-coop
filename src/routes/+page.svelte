@@ -8,13 +8,13 @@
 
 	const presidentPhoto = '/images/president.jpg';
 
-	// The hero headline alternates between the slogan and the tagline. The slogan is what is
+	// The hero headline rotates through the slogan, the tagline and the motto. The slogan is what is
 	// rendered on the server (and stays put for anyone who prefers reduced motion).
 	let headline = $state(0);
 	onMount(() => {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const id = setInterval(() => {
-			if (!document.hidden) headline = (headline + 1) % 2;
+			if (!document.hidden) headline = (headline + 1) % 3;
 		}, 7000);
 		return () => clearInterval(id);
 	});
@@ -214,6 +214,9 @@
 							>Cooperating for <span class="accent">Financial Security, Investment and Wealth Creation</span></span
 						>
 						<span class="line" class:on={headline === 1} aria-hidden={headline !== 1}
+							>Steady wealth for people who <span class="accent">value integrity</span></span
+						>
+						<span class="line" class:on={headline === 2} aria-hidden={headline !== 2}
 							>Where wealth creation and financial security <span class="accent">meet with integrity</span></span
 						>
 					</h1>
@@ -729,7 +732,7 @@
 	.accent {
 		color: var(--red);
 	}
-	/* Both headlines share one grid cell, so the hero keeps the height of the longer one. */
+	/* The headlines share one grid cell, so the hero keeps the height of the longest one. */
 	.headline {
 		display: grid;
 	}
